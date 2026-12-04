@@ -7,6 +7,7 @@ _:
       "mas"
       "pre-commit"
       "herdr"
+      "container"
     ];
 
     casks = [
@@ -36,6 +37,7 @@ _:
 
       # Development & Terminal
       "orbstack"
+      "orchard"
       "ghostty"
       "claude" # desktop
       "claude-code"
