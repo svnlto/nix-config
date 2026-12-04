@@ -89,8 +89,8 @@ let
     srv.serve_forever()
   '';
 
-  # On/off switch for the whole corp stack. Flips the sentinel; launchd does the
-  # rest (starts/stops VM + tunnel + PAC via KeepAlive.PathState).
+  # On/off switch for the whole corp stack. `up` flips the sentinel and launchd
+  # starts VM + tunnel + PAC; `down` removes it and stops them.
   mortyCtl = pkgs.writeShellScriptBin "morty" ''
     flag="$HOME/.config/corp/morty-enabled"
     case "''${1:-}" in
@@ -100,7 +100,12 @@ let
         ;;
       down)
         rm -f "$flag"
-        echo "morty disabled -- launchd stopping VM + tunnel + PAC"
+        # PathState only gates restarts; launchd never stops a running job itself.
+        ${pkgs.tart}/bin/tart stop morty 2>/dev/null || true
+        for job in morty-socks morty-pac; do
+          launchctl kill SIGTERM "gui/$(id -u)/org.nixos.$job" 2>/dev/null || true
+        done
+        echo "morty disabled -- VM, tunnel and PAC stopped"
         ;;
       status)
         if [ -e "$flag" ]; then echo "flag: enabled"; else echo "flag: disabled"; fi
