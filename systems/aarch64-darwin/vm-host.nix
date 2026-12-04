@@ -19,12 +19,15 @@ let
     PathState.${flag} = true;
   };
 
-  # Untracked file naming one corp HTTPS host (e.g. GitLab). The tunnel forwards
-  # it to 127.0.0.1:8443 (resolved at morty, so ZPA DNS applies), a root socat
-  # relays loopback :443 -> :8443, and /etc/hosts pins the name to 127.0.0.1.
-  # Every client (CLIs, WebSockets) then reaches it with no proxy settings; TLS
-  # stays end-to-end because the hostname and SNI are unchanged.
-  forwardHost = "/Users/${username}/.config/corp/forward-host";
+  # Untracked file of corp hosts, one `host[:port]` per line (port defaults to
+  # 443; `#` comments allowed). The tunnel forwards each to the same loopback
+  # port (resolved at morty, so ZPA DNS applies) and /etc/hosts pins the names
+  # to 127.0.0.1. :443 is privileged, so it lands on :8443 and a root socat
+  # relays loopback :443 -> :8443 (one :443 host only). Every client (CLIs,
+  # WebSockets) then reaches them with no proxy settings; TLS stays end-to-end
+  # because the hostname and SNI are unchanged.
+  forwardHosts = "/Users/${username}/.config/corp/forward-hosts";
+  readForwardHosts = ''grep -v '^[[:space:]]*#' "${forwardHosts}" 2>/dev/null | tr -d ' \t' | sed '/^$/d' '';
 
   # Resolves morty's current IP and holds open a SOCKS proxy on :1080. Waits for
   # the VM to boot + sshd to accept before launching ssh, so a transient empty IP
@@ -43,9 +46,14 @@ let
     done
     [ -n "$ip" ] || { echo "morty not reachable after 60s" >&2; exit 1; }
     fwd=()
-    if [ -s "${forwardHost}" ]; then
-      fwd=(-L "127.0.0.1:8443:$(tr -d '[:space:]' < "${forwardHost}"):443")
-    fi
+    while read -r entry; do
+      host=''${entry%%:*}
+      port=443
+      [ "$host" = "$entry" ] || port=''${entry##*:}
+      local=$port
+      [ "$port" = 443 ] && local=8443
+      fwd+=(-L "127.0.0.1:$local:$host:$port")
+    done < <(${readForwardHosts})
     exec /usr/bin/ssh -N -D 127.0.0.1:1080 "''${fwd[@]}" \
       -i "$HOME/.ssh/morty_operator" \
       -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -109,6 +117,7 @@ in
   environment.systemPackages = [
     pkgs.tart
     pkgs.packer
+    pkgs.vault
     mortyCtl
   ];
 
@@ -119,8 +128,9 @@ in
     end="# END corp-forward (nix-darwin)"
     tmp=$(mktemp)
     sed "/^$begin\$/,/^$end\$/d" /etc/hosts > "$tmp"
-    if [ -s "${forwardHost}" ]; then
-      printf '%s\n127.0.0.1 %s\n%s\n' "$begin" "$(tr -d '[:space:]' < "${forwardHost}")" "$end" >> "$tmp"
+    hosts=$(${readForwardHosts} | cut -d: -f1 | sort -u | sed 's/^/127.0.0.1 /')
+    if [ -n "$hosts" ]; then
+      printf '%s\n%s\n%s\n' "$begin" "$hosts" "$end" >> "$tmp"
     fi
     if ! cmp -s "$tmp" /etc/hosts; then
       echo "updating corp-forward block in /etc/hosts" >&2
