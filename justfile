@@ -108,4 +108,6 @@ spawn-morty:
     tart list --format json | jq -e '.[]|select(.Name=="morty")' >/dev/null \
       && { echo "morty exists; delete it first to re-clone" >&2; exit 1; } || true
     tart clone morty-work morty
+    # The base image's serial is shared by all its users; Zscaler keys devices on it.
+    tart set morty --random-serial
     echo "spawned morty. Run: tart run morty"
