@@ -89,11 +89,12 @@ return {
 					},
 				},
 
-				-- Disable terraform-ls (requires terraform CLI, we use OpenTofu)
-				terraformls = { enabled = false },
-
-				-- OpenTofu
+				-- One HCL server per project, picked by the CLI on PATH (direnv); tofu-ls when neither is
+				terraformls = {
+					enabled = vim.fn.executable("terraform") == 1 and vim.fn.executable("tofu") == 0,
+				},
 				tofu_ls = {
+					enabled = not (vim.fn.executable("terraform") == 1 and vim.fn.executable("tofu") == 0),
 					filetypes = { "terraform", "terraform-vars", "opentofu", "opentofu-vars" },
 				},
 
