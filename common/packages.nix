@@ -72,6 +72,7 @@ rec {
     jq
     yq-go
     nil
+    go
   ];
 
   darwinSystemPackages = with pkgs; [
