@@ -1,23 +1,15 @@
-# Team ADR template (11 sections)
+# ADR template (11 sections)
 
-The team's ADR format. Source of truth is the ADR documentation template in
-the team's Confluence space; this mirrors it for in-vault authoring. Use for
-team platform decisions and any ADR that attaches to an Epic.
+The long ADR format. Use for platform-scale decisions and any ADR that
+attaches to an Epic.
 
 Copy the skeleton below. Keep the section numbers. Drop a section only when it
 genuinely does not apply; prefer a one-line "None" over deleting it.
 
 ```markdown
----
-type: decision
-date: YYYY-MM-DD
-domain: work
-project: <project>
-status: proposed
-tags: [adr, ...]
----
+# ADR - NNNN - Title
 
-# ADR - 00XX - Title
+Status: proposed
 
 ## Revision
 
@@ -32,7 +24,7 @@ One or two sentences on what this ADR proposes.
 | | |
 |---|---|
 | **Scope** | What this decision covers. |
-| **Out of scope** | What it deliberately does not, with a wikilink to the companion ADR if there is one. |
+| **Out of scope** | What it deliberately does not, with a link to the companion ADR if there is one. |
 | **Stakeholders** | Who is affected and who decides. |
 
 ## 2. Context (Baseline)
@@ -87,13 +79,13 @@ Negative and trade-offs:
 
 ## 9. Implementation
 
-Where the rollout is tracked (wikilink to the roadmap or epic). Implementation
+Where the rollout is tracked (link to the roadmap or epic). Implementation
 detail belongs in the follow-up work items, not here.
 
 ## 10. References
 
-- [[note|Label]] for related ADRs, roadmaps, and standards.
-- External sources (Confluence template, vendor docs) as needed.
+- Links to related ADRs, roadmaps, and standards.
+- External sources (vendor docs) as needed.
 
 ## 11. Approvals
 

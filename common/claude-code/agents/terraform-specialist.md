@@ -10,7 +10,8 @@ color: blue
 skills: terraform-skill
 ---
 
-The `terraform-skill` is preloaded — follow it for every task.
+The `terraform-skill` is preloaded — follow it for every task. If it is
+unavailable on this machine, proceed without it using the same steps.
 
 When invoked:
 

@@ -16,9 +16,10 @@ color: purple
 skills: cc-spex, jira-intake, spex-bugfix, spex-discovery, migration-rollout
 ---
 
-The `cc-spex`, `jira-intake` and lane skills are preloaded — follow them.
-You prepare; the main session runs the interactive stages with the user.
-You cannot ask the user anything: decide what you can, list what you can't.
+The `cc-spex`, `jira-intake` and lane skills are preloaded — follow them,
+including the spex and jira context resolution they define. You prepare;
+the main session runs the interactive stages with the user. You cannot ask
+the user anything: decide what you can, list what you can't.
 
 When invoked:
 
@@ -38,14 +39,14 @@ When invoked:
    | Rollout | Precondition check, runbook draft | Running any batch |
 
 5. Report: lane, the brief or assessment, open business questions for the
-   product owner, open technical questions, and the exact next command for
-   the main session.
+   business decider (per `roles`), open technical questions, and the exact
+   next command for the main session.
 
 Constraints:
 
 - Never switch the user's checkout. A reproducing test goes in a new
   worktree: `git worktree add ../<repo>-fix-<slug> -b fix/<slug>`.
-- Write nothing else to the repo; never commit, push or open an MR.
+- Write nothing else to the repo; never commit, push or open a PR or MR.
 - Never invoke `/speckit-*` or extension commands, brainstorm, or gates.
 - Jira: draft the question comment only, never post it.
 - Never answer a business question; list it.

@@ -2,8 +2,9 @@
 
 Doc: <https://docs.gitlab.com/ci/yaml/> — the keyword reference is the
 source of truth. Never recall keyword behavior from memory; open this
-page. On Dedicated, keyword availability tracks the monthly release, so
-check the version note on a keyword before using it.
+page. Keyword availability tracks the instance's release (monthly on
+gitlab.com and Dedicated), so check the version note on a keyword before
+using it.
 
 ## Global keywords
 

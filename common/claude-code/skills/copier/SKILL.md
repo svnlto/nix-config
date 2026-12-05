@@ -18,7 +18,7 @@ metadata:
   role: specialist
   scope: implementation
   output-format: code
-  related-skills: cli-developer, bash-script-generator
+  related-skills: cli-developer
 ---
 
 # Copier

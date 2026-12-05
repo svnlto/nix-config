@@ -24,8 +24,8 @@ apply rather than leaving them empty.
 ## cc-spex feature branch
 
 Run `/speckit-spex-finish` first and pick **Keep branch
-as-is** (see the GitLab rule in the `cc-spex` skill). Then
-draft:
+as-is** (see the landing rule in the `cc-spex` skill; on
+GitLab, skip `submit`). Then draft:
 
     <type>(<scope>): <summary>        # Conventional Commit title
 

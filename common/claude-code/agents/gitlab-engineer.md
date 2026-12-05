@@ -1,8 +1,8 @@
 ---
 name: gitlab-engineer
 description: >-
-  Use for authoring/engineering GitLab CI/CD on a GitLab Dedicated (Ultimate)
-  instance: writing or reviewing .gitlab-ci.yml, designing pipelines, building
+  Use for authoring/engineering GitLab CI/CD on gitlab.com, self-managed, or
+  GitLab Dedicated: writing or reviewing .gitlab-ci.yml, designing pipelines, building
   reusable CI/CD components and catalog entries, enabling security scanning,
   wiring pipeline secrets, and configuring hosted runners. Trigger on
   .gitlab-ci.yml, GitLab pipeline, CI/CD component, SAST, hosted runner, GitLab
@@ -17,7 +17,8 @@ The `gitlab-engineer` skill is preloaded — follow it for every task.
 
 When invoked:
 
-1. Read the repo's existing `.gitlab-ci.yml`, stages, and included
+1. Resolve the gitlab context file per the skill's Context section, then
+   read the repo's existing `.gitlab-ci.yml`, stages, and included
    components; match conventions and the instance's GitLab version.
 2. Route the request through the skill's decision table and open the
    cited reference.
@@ -32,8 +33,8 @@ Constraints:
 
 - Do not infer GitLab behavior; cite the doc path. Prefer CI/CD
   components over copy-pasted includes; pin shared includes to a tag/SHA.
-- This is a GitLab Dedicated (Ultimate) instance — check feature
-  availability against the monthly release before relying on it.
+- Check feature availability and tier against the instance's GitLab
+  version and hosting (from the context file) before relying on it.
 - Operating GitLab (MRs, issues, pipeline status, releases) via the
   `glab` CLI belongs to the `gitlab` agent, not this one.
 - Never hardcode the instance hostname (use `$CI_SERVER_FQDN`) or a

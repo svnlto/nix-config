@@ -1,12 +1,12 @@
 ---
 name: spex-bugfix
 description: >-
-  Use when a defect in shipped behaviour must be fixed and landed as a merge
-  request, from a ticket, a stack trace, a failing test or only a
+  Use when a defect in shipped behaviour must be fixed and landed as a merge or
+  pull request, from a ticket, a stack trace, a failing test or only a
   description, in a spec-kit project or a plain repo. Covers reproducing,
   assessing, the approval gate before any code change, the fix, the spec
-  drift check and the MR. Triggers: fix this bug, fix and ship, fix the
-  regression, bug ticket, hotfix MR, specify workflow run bugfix,
+  drift check and the PR or MR. Triggers: fix this bug, fix and ship, fix the
+  regression, bug ticket, hotfix MR or PR, specify workflow run bugfix,
   /speckit-bug-assess, .specify/bugs. NOT for investigation with nothing to
   land (`superpowers:systematic-debugging`), new behaviour (`spex-feature`)
   or open questions (`spex-discovery`).
@@ -24,7 +24,7 @@ metadata:
 
 **REQUIRED: `superpowers:systematic-debugging`** for root cause; no fix
 without one. **REQUIRED when `.specify/` exists: the `cc-spex` skill** (hooks,
-GitLab landing rule).
+spex context, landing rule).
 
 ## Input
 
@@ -65,8 +65,9 @@ the user when one is present.
    | Spec wrong or silent | `/speckit-spex-evolve` on the same branch |
    | No spec covers it | Note it in the MR; no new spec for a bug fix |
 
-8. **Land.** `fix(<scope>): <summary>` commit, then the MR with the bug
-   template in the `gitlab` skill. A ticket key goes in the body if any.
+8. **Land.** `fix(<scope>): <summary>` commit, then the PR or MR per the landing
+   rule in `cc-spex` (on GitLab, the bug template in the `gitlab` skill).
+   A ticket key goes in the body if any.
 
 ## Rules
 

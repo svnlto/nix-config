@@ -30,7 +30,8 @@ Resolve it in this order:
 1. A path the user or orchestrator names.
 2. `.claude/devex-context.md`, searching from the artifact's directory
    up to the repo root.
-3. None. Review generically and say so in the report: without context,
+3. `~/.claude/context/devex.md`.
+4. None. Review generically and say so in the report: without context,
    findings on platform-specific gaps are weaker.
 
 When a context file exists, read it before evaluating. It adds to the

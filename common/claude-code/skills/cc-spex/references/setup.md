@@ -18,14 +18,12 @@ cat .specify/spex.json 2>/dev/null
 
 ## 1. specify CLI
 
-`specify` comes from nix (`spec-kit` in `devPackages`, taken from
-`nixpkgs-unstable` via the fresh-tools overlay). If it is missing, the
-config has not been switched yet; tell the user to run `just switch`. Do not
-install it with `uv tool install` or `pipx`, and do not run
-`specify self upgrade` — bump it with `just update-fresh`.
+Ensure `specify` is on PATH; install it per the spec-kit docs if it is
+missing. Do not run `specify self upgrade` unless the user asks. A `setup`
+key in the spex context may carry machine-specific install notes: follow it.
 
-The extension scripts also call `git`, `jq` and `yq` (mikefarah yq-go), all
-in `devPackages`. `yq` is optional: without it spex-worktrees ignores a custom
+The extension scripts also call `git`, `jq` and `yq` (mikefarah yq-go).
+`yq` is optional: without it spex-worktrees ignores a custom
 `worktrees.base_path` and uses `.claude/worktrees/`.
 
 ## 2. Initialise spec-kit
@@ -42,14 +40,14 @@ specify init --here --force --non-interactive --integration claude --extension g
 
 ## 3. Enable the spex plugin for this project
 
-The `cc-rhuss-marketplace` marketplace is declared globally in the nix
-config's `settings.json`. Enable the plugin per project, never in the global
-`enabledPlugins`: its hooks run on every prompt and every tool call, so a
-global enable puts them in every session.
+Enable the plugin per project, never in the global `enabledPlugins`: its
+hooks run on every prompt and every tool call, so a global enable puts them
+in every session. The `setup` context key may say whether the marketplace is
+already declared on this machine.
 
 Commit this to the project's `.claude/settings.json` (merge with existing
-keys). The marketplace entry makes it work for teammates without the nix
-config:
+keys). The marketplace entry makes it work for teammates without any
+machine-level setup:
 
 ```json
 {

@@ -17,7 +17,7 @@ authenticated config.
 
 ## Prerequisites
 
-1. `glab` installed (via nix devPackages).
+1. `glab` installed (see the glab docs).
 2. `glab auth login` completed once by the user. If a command
    reports "not authenticated", stop and ask the user to run
    `! glab auth login` — never run it yourself.
@@ -34,7 +34,7 @@ authenticated config.
    out-of-repo use).
 3. `glab` multi-host config in `~/.config/glab-cli/config.yml`.
 
-Never hardcode a host — this repo is public. If host
+Never hardcode a host in a committed file. If host
 resolution fails, report it and ask which host/repo to target.
 
 ## Invocation

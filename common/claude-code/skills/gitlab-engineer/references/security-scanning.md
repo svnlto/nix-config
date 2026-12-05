@@ -1,7 +1,8 @@
 # Security Scanning (Ultimate)
 
-Dedicated is Ultimate tier, so the full scanner suite and the Security
-Dashboard / MR security widget / Vulnerability Management are available.
+Ultimate tier gives the full scanner suite plus the Security Dashboard /
+MR security widget / Vulnerability Management; confirm the instance's
+tier first (context file or ask).
 Enable scanners with a `template` include or the published component;
 results in MR widgets and the dashboard are Ultimate-only.
 
@@ -45,7 +46,7 @@ include path.
 | DAST | `template: DAST.gitlab-ci.yml` | `/user/application_security/dast/` |
 | IaC scanning | `template: Jobs/SAST-IaC.gitlab-ci.yml` | `/user/application_security/iac_scanning/` |
 
-Paths above move between releases; on Dedicated's monthly cadence, open
+Paths above move between releases; on a monthly release cadence, open
 the scanner's doc (base `https://docs.gitlab.com/`) and copy the current
 include rather than trusting memory. GitLab is shifting scanners toward
 published components under `gitlab.com/components/*` — prefer the

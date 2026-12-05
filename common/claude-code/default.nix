@@ -60,6 +60,11 @@ in
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/common/claude-code/commands";
 
     ".claude/.keep".text = "";
+
+    # Owner's skill context files (vault path, team roles, house style) live in the private vault.
+    ".claude/context" = lib.mkIf (pkgs.stdenv.isDarwin && username == "svenlito") {
+      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Documents/obsidian-vault/Meta/claude-context";
+    };
   };
 
   home.activation = {

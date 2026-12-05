@@ -21,7 +21,7 @@ metadata:
   role: specialist
   scope: implementation
   output-format: code
-  related-skills: architecture-designer, sre-engineer, datadog-advisor
+  related-skills: architecture-designer
 ---
 
 # Monitoring Expert

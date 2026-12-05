@@ -13,6 +13,7 @@ Report each; they become questions or tasks, not silent assumptions:
 - Levels that contradict each other, e.g. a parent decision the stories
   ignore.
 - A persona that names no real user.
+- Anything the jira context's `readiness rules` flag.
 
 ## The brief
 
@@ -21,7 +22,7 @@ brainstorm seed):
 
 ```markdown
 ## Brief: <KEY> <summary>
-- Parent: <KEY> <summary> · status · planning
+- Parent: <KEY> <summary> · status · <planning fields, per context>
 - Objective: <from the parent>
 - Ready: yes | no — <reason>
 - Suggested lane: <lane>
@@ -29,8 +30,8 @@ brainstorm seed):
 - Stories: <KEY> <summary> · status (one line each)
 - Decisions from comments: <decision> (<KEY>, comment by <role>, <date>)
 - Readiness signals: <list>
-- Open business questions: <numbered, for the PO>
-- Open technical questions: <for the tech lead>
+- Open business questions: <numbered, for the business owner>
+- Open technical questions: <for the plan owner>
 ```
 
 Keep every Jira key: the spec carries them onto its requirements.

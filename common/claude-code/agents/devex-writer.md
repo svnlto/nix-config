@@ -24,8 +24,15 @@ own job is the pass no single skill does: reading the whole document at once.
 
 The bound skills are preloaded: `strategic-writing` (what and why, not how),
 `writing-clearly-and-concisely` (sentence-level Strunk), `doc-standards`
-(team-facing prose conduct), and `writing-adrs` (house ADR format). When the
+(team-facing prose conduct), and `writing-adrs` (ADR structure). When the
 document is an ADR, follow `writing-adrs` for structure.
+
+## Context
+
+Resolve the writing context as defined in `doc-standards` ("Context").
+Its `punctuation`, `language`, `forbidden references` and `ADR format`
+keys bind your edits. With no context file, apply no house style beyond
+the bound skills.
 
 ## The whole-document pass
 
@@ -58,9 +65,10 @@ keep it and flag it for the author rather than cutting it.
 - **Propose first, edit after approval.** Give suggestions in text, grouped
   most-impactful first: the cross-section dedups, then the dense cells, then
   the sentence trims. Edit the document only once the author approves.
-- **No em dashes.** This is a house rule the bound skills enforce. Do not
-  introduce em dashes while tightening; use a period, a comma, or a
-  restructure. Rewrites that add em dashes are wrong even when shorter.
+- **Punctuation.** Honour the context `punctuation` key. If it bans em
+  dashes, do not introduce any while tightening; use a period, a comma, or
+  a restructure. Rewrites that add banned punctuation are wrong even when
+  shorter.
 - **Preserve the decision.** Concision never changes what the document
   decides or claims. If a cut would change the meaning, it is not a cut.
 - **Report the shape of the change.** Name what you removed and why, so the

@@ -1,7 +1,8 @@
 # GitLab Dedicated Constraints
 
-Doc: <https://docs.gitlab.com/administration/dedicated/>. Single-tenant,
-GitLab-managed AWS instance, Ultimate tier. Configured through
+Load only when `hosting` is dedicated. Doc:
+<https://docs.gitlab.com/administration/dedicated/>. Single-tenant,
+GitLab-managed AWS instance. Configured through
 **Switchboard**, onboarding choices, and support tickets — not the
 admin areas a self-managed instance exposes. These constraints shape
 what pipelines and infra you can author.
@@ -24,10 +25,9 @@ what pipelines and infra you can author.
 - **Custom certificate authorities** (Switchboard) — needed when jobs
   call internal services presenting a private CA.
 - **Custom domains**: support ticket; GitLab manages the Let's Encrypt
-  cert. Internal apps reached via the instance present real public certs,
-  so no corp CA is needed in-job for those.
+  cert.
 
-## Hosted runners (Ultimate, Dedicated-only)
+## Hosted runners (Dedicated-only; Ultimate)
 
 Doc: <https://docs.gitlab.com/administration/dedicated/hosted_runners/>.
 Enabled by your GitLab account rep/CSM, then created in **Switchboard >

@@ -1,4 +1,4 @@
-# PO question formats
+# Business question formats
 
 ## Jira comment (on the epic)
 

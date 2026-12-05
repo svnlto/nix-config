@@ -53,7 +53,7 @@ include:
 Reference format:
 `<fqdn>/<project-path>/<component-name>@<version>`. Use the predefined
 `$CI_SERVER_FQDN` so it stays instance-correct — never hardcode the
-Dedicated hostname. Components resolve only within the same instance.
+instance hostname. Components resolve only within the same instance.
 Included config merges in, so job names and `extends` targets can collide
 with yours.
 

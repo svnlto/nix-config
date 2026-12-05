@@ -26,5 +26,5 @@ or set the host for the session:
 ## Config location
 
 Per-host tokens and defaults live in
-`~/.config/glab-cli/config.yml`. Never copy host values from
-there into any repo file — this repo is public.
+`~/.config/glab-cli/config.yml`. Never commit tokens or `glab`
+config, or copy host values from there into any repo file.

@@ -23,8 +23,8 @@ metadata:
 
 # spex-feature
 
-**REQUIRED: the `cc-spex` skill** for anatomy, hooks, roles and the GitLab
-landing rule.
+**REQUIRED: the `cc-spex` skill** for anatomy, hooks, the spex context
+(roles, forge) and the landing rule.
 
 No `.specify/` in the repo → stop. Use `superpowers:brainstorming`, or
 cc-spex `references/setup.md` if the user asks to set spec-kit up. Inside a
@@ -37,26 +37,26 @@ brainstorm doc, a `spex-discovery` assessment, or an ADR. With an ADR that
 already records the decision, start at specify.
 
 **Do not brainstorm on guessed business answers.** If the brief lists open
-business questions that change scope, send them to the product owner and
-wait; resume once the ticket is updated.
+business questions that change scope, send them to whoever decides business
+questions (the `roles` context) and wait; resume once the ticket is updated.
 
 ## The loop
 
 `/speckit-spex-brainstorm` → decision record → `/speckit-specify` →
 `/speckit-clarify` (optional) → `/speckit-plan` → `/speckit-tasks` →
-`/speckit-implement` → `/speckit-spex-finish` → merge request, with
+`/speckit-implement` → `/speckit-spex-finish` → PR or MR, with
 `/speckit-spex-evolve` when spec and code drift.
 
 | Stage | What happens | Fires automatically |
 |---|---|---|
 | Brainstorm | One-at-a-time questions, 2–3 approaches, agreement; writes `brainstorm/NN-topic.md`. From a discovery assessment, start at the agreed approach. | Idea-inbox and related-brainstorm check |
-| Decision record | An ADR (`writing-adrs`) when the decision is material; consult the architect first if it touches architecture or security. Otherwise specify from the brainstorm doc. | — |
+| Decision record | An ADR (`writing-adrs`) when the decision is material; consult the architecture adviser (per `roles`) first if it touches architecture or security. Otherwise specify from the brainstorm doc. | — |
 | Specify | Input: the ADR or brainstorm doc plus ticket keys. The spec's `**Input**` line cites the ADR. | Before: worktree + feature branch. After: `review-spec` gate, commit |
-| Clarify | Technical leftovers only; a business question goes back to the PO. | Commit |
+| Clarify | Technical leftovers only; a business question goes back to its decider. | Commit |
 | Plan | `plan.md`, research, data model, contracts, constitution check | Commit |
 | Tasks | Dependency-ordered `tasks.md`, grouped by user story | `review-plan` gate (after tasks), commit |
 | Implement | Test tasks before implementation tasks | Before: worktree check. After: `review-code` gate |
-| Finish → MR | See the GitLab rule in `cc-spex` | — |
+| Finish → PR/MR | See the landing rule in `cc-spex` | — |
 
 ## Rules
 

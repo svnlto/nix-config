@@ -10,7 +10,7 @@ metadata:
   role: specialist
   scope: implementation
   output-format: code
-  related-skills: architecture-designer, sre-engineer, monitoring-engineer, platform-engineer
+  related-skills: architecture-designer, monitoring-engineer, platform-engineer
 ---
 
 # Kubernetes Specialist

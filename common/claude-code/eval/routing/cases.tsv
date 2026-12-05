@@ -15,7 +15,7 @@ Design the system architecture and write an ADR for our new microservice	archite
 Design a multi-region AWS VPC with public/private subnets and least-privilege IAM	architecture-designer
 Plan a cloud migration from on-prem to Azure using the 6Rs framework	architecture-designer
 # --- writing-adrs (authoring the ADR doc, vs designing in architecture-designer) ---
-Draft an ADR in our house format recording the decision to adopt GitLab CI/CD components	writing-adrs
+Draft an ADR recording the decision to adopt GitLab CI/CD components	writing-adrs
 Write up this decision as an ADR for the platform team	writing-adrs
 Review my ADR draft for format and writing style	writing-adrs
 # --- devex-writer (tighten/review prose, vs authoring ADR or designing) ---
@@ -23,7 +23,6 @@ This roadmap section is too wordy, tighten it without losing meaning	devex-write
 Trim the fluff in our platform strategy doc and cut the repetition across sections	devex-writer
 Make this DevEx golden-path guide more concise	devex-writer
 # --- baseline single-owner routes ---
-Create an Airflow DAG that runs daily and loads data to S3	airflow-engineer
 Store this API key securely in Azure Key Vault	secrets-management
 Build a Cobra CLI with a Bubbletea TUI	cli-developer
 Set up golden paths and a self-service developer portal	platform-engineer
@@ -42,6 +41,7 @@ Our team's pods are crashlooping in production	kubernetes-specialist
 Write a .gitlab-ci.yml with SAST and a reusable secret-detection component	gitlab-engineer
 Set up hosted runners on our GitLab Dedicated instance	gitlab-engineer
 Build a CI/CD component and publish it to the catalog	gitlab-engineer
+Tighten the rules and caching in our self-managed GitLab pipeline config	gitlab-engineer
 Create a merge request from my current branch	gitlab
 Check the status of the last pipeline run and show failing job logs	gitlab
 # --- copier (template authoring + consume) ---
@@ -69,7 +69,7 @@ Spec out this new feature with spec-kit: brainstorm first, then specify	spex-fea
 Run plan and tasks for the spec we just wrote	spex-feature
 Fix this bug: the login endpoint returns 500 when the email contains a plus sign	spex-bugfix
 This test started failing after yesterday's merge, find and fix the regression	spex-bugfix
-Should we move our packages from Nexus to the GitLab package registry? Assess it before we spec anything	spex-discovery
+Should we move our packages from Artifactory to the built-in package registry of our git host? Assess it before we spec anything	spex-discovery
 Roll the new LTS CI template out to 120 repos in batches with a rollback plan	migration-rollout
 Pull Jira epic ABC-123 with its stories and comments and draft questions for the product owner	jira-intake
 Do the groundwork on ticket ABC-77 in the background and report back which lane it is	spex

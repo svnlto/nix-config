@@ -22,7 +22,8 @@ metadata:
 
 # spex-discovery
 
-**REQUIRED when `.specify/` exists: the `cc-spex` skill.**
+**REQUIRED when `.specify/` exists: the `cc-spex` skill** (also for the spex
+context: roles, forge).
 
 ## Input
 
@@ -50,8 +51,8 @@ Where the assessment goes:
 
 The recommendation is the agent's; the verdict is the user's. Present it as
 "Recommended verdict: …" and ask for the decision; never state the verdict
-as made. Consult the architect before the verdict when an option changes
-architecture or needs a security review.
+as made. Consult the architecture adviser (per `roles`) before the verdict
+when an option changes architecture or needs a security review.
 
 | Verdict | Next |
 |---|---|

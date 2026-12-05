@@ -1,20 +1,12 @@
 # Lean ADR template (6 sections)
 
-A lightweight format for small or personal decisions that do not warrant the
-full team template. For team platform work, prefer the team template
-(`team-template.md`).
+A lightweight format for small decisions that do not warrant the
+11-section template (`full-template.md`).
 
 ```markdown
----
-type: decision
-date: YYYY-MM-DD
-domain: work
-project: <project>
-status: proposed
-tags: [adr, ...]
----
+# ADR - NNNN - Title
 
-# ADR - 00XX - Title
+Status: proposed
 
 ## Revision
 
