@@ -1,4 +1,10 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   # Rust binaries. Built here so no cargo toolchain is needed in the profile.
@@ -23,8 +29,6 @@ let
     };
 in
 {
-  # Stable paths: herdr records these in its own plugins.json on `plugin link`,
-  # so the registration survives every store-path change on rebuild.
   xdg.configFile = {
     "herdr/plugins/jj-workspace".source = buildRustPlugin {
       pname = "herdr-plugin-jj-workspace";
@@ -39,4 +43,15 @@ in
     # Pure bash + jq, no build step — the input tree is already the plugin root.
     "herdr/plugins/jj-status".source = inputs.herdr-plugin-jj-status;
   };
+
+  # `herdr plugin link` resolves to the store path, so re-link after every switch.
+  home.activation.herdrPluginLink = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    herdr=$(command -v herdr || echo /opt/homebrew/bin/herdr)
+    if [ -x "$herdr" ]; then
+      for p in jj-status jj-workspace muster; do
+        run "$herdr" plugin link "${config.xdg.configHome}/herdr/plugins/$p" >/dev/null 2>&1 \
+          || echo "herdrPluginLink: linking $p failed" >&2
+      done
+    fi
+  '';
 }

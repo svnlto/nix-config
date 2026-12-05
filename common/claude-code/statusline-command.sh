@@ -33,7 +33,6 @@ reset=$'\033[0m'
 
 # Nerd Font icons — matching default.omp.json segments
 icon_branch=$''   # nf-dev-git_branch  git branch_icon
-icon_worktree=$'' # nf-fa-folder_open  worktree
 icon_modified=$'' # nf-fa-pencil_square git working changes
 icon_staged=$''   # nf-fa-check_square git staged changes
 icon_chevron=$''  # nf-fa-angle_right  closer segment
@@ -56,20 +55,25 @@ path_part="${pink}$(short_path "$cwd")${reset}"
 
 # Git segment (OMP git segment, p:lavender, branch_icon + dirty status)
 git_part=""
-if git -C "$cwd" rev-parse --git-dir >/dev/null 2>&1; then
-  branch=$(git -C "$cwd" symbolic-ref --short HEAD 2>/dev/null ||
-    git -C "$cwd" rev-parse --short HEAD 2>/dev/null)
+oid="" branch="" wcount=0 scount=0
+# One git call per render: porcelain v2 carries branch, staged and unstaged state.
+if status=$(git --no-optional-locks -C "$cwd" status --porcelain=v2 --branch --untracked-files=no 2>/dev/null); then
+  while IFS= read -r line; do
+    case $line in
+      '# branch.oid '*) oid=${line:13} ;;
+      '# branch.head '*) branch=${line:14} ;;
+      '1 '* | '2 '*)
+        [ "${line:2:1}" != . ] && scount=$((scount + 1))
+        [ "${line:3:1}" != . ] && wcount=$((wcount + 1))
+        ;;
+      'u '*) wcount=$((wcount + 1)) ;;
+    esac
+  done <<<"$status"
+  [ "$branch" = "(detached)" ] && branch=${oid:0:7}
   if [ -n "$branch" ]; then
-    changed=""
-    if ! git -C "$cwd" diff --quiet 2>/dev/null; then
-      wcount=$(git -C "$cwd" diff --numstat 2>/dev/null | wc -l | tr -d ' ')
-      changed=" ${icon_modified} ${wcount}"
-    fi
-    staged=""
-    if ! git -C "$cwd" diff --cached --quiet 2>/dev/null; then
-      scount=$(git -C "$cwd" diff --cached --numstat 2>/dev/null | wc -l | tr -d ' ')
-      staged=" ${icon_staged} ${scount}"
-    fi
+    changed="" staged=""
+    [ "$wcount" -gt 0 ] && changed=" ${icon_modified} ${wcount}"
+    [ "$scount" -gt 0 ] && staged=" ${icon_staged} ${scount}"
     git_part=" ${lavender}${icon_branch} ${branch}${changed}${staged}${reset}"
   fi
 fi

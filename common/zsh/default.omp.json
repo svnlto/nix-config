@@ -21,12 +21,6 @@
       "alignment": "left",
       "segments": [
         {
-          "template": "{{.Icon}} ",
-          "foreground": "p:os",
-          "type": "os",
-          "style": "plain"
-        },
-        {
           "template": "{{ .UserName }}@{{ .HostName }} ",
           "foreground": "p:blue",
           "type": "session",
@@ -99,7 +93,7 @@
           "style": "plain"
         },
         {
-          "template": " \ufd31 {{.Context}}{{if and .Namespace (ne .Namespace \"default\")}}:{{.Namespace}}{{end}}",
+          "template": " \udb84\udcfe {{.Context}}{{if and .Namespace (ne .Namespace \"default\")}}:{{.Namespace}}{{end}}",
           "foreground": "p:blue",
           "type": "kubectl",
           "style": "plain",
