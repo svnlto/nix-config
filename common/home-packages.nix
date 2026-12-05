@@ -7,7 +7,7 @@ in
   imports = [
     ./neovim
     ./ghostty
-    ./herdr
+    ./lazygit
     ./k9s
     ./gh-dash
   ];

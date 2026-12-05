@@ -88,7 +88,8 @@ in
     signing = {
       key = signingKey;
       format = "ssh";
-      signByDefault = true;
+      # Linux hosts are containers/servers without 1Password's op-ssh-sign.
+      signByDefault = pkgs.stdenv.isDarwin;
     };
   };
 

@@ -17,7 +17,6 @@ in
 
       max-jobs = "auto";
       cores = 0;
-      build-cores = 0;
 
       fallback = true;
       keep-going = true;

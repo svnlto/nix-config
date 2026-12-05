@@ -5,9 +5,6 @@ _:
 {
   homebrew = {
     enable = true;
-    brews = [
-      "dockutil" # dock.nix needs it
-    ];
     casks = [
       "font-sf-pro"
       "homebrew-app" # BrewUI — Homebrew's official GUI (needs macOS >= 26)

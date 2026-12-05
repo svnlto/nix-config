@@ -14,9 +14,14 @@ user's `nix.conf`, so its recipes invoke nix with
 `--extra-experimental-features 'nix-command flakes'` explicitly. Keep
 that when adding nix-invoking recipes.
 
-Equivalent shell aliases exist for the apply path — `nixswitch` (macOS,
-resolves the hostname via `scutil`) and `nixswitch`/`hmswitch` on Linux
-(arch-detecting shell functions). Add `--show-trace` to debug builds.
+Equivalent shell aliases exist for the apply path — `nixswitch` (macOS
+alias, resolves the hostname via `scutil`; Linux shell function,
+arch-detecting). Add `--show-trace` to debug builds.
+
+`nix flake check` does not evaluate `darwinConfigurations` or
+`homeConfigurations` on its own; the `checks` output in `flake.nix`
+exposes every host so the pre-commit `flake-check` (`--all-systems`)
+evaluates them. Add new hosts there.
 
 ## Commit Convention
 
@@ -65,7 +70,8 @@ The current list is `freshTools` in that file.
 ## Package Management
 
 - **Shared packages**: `common/packages.nix` (`corePackages`, `devPackages`)
-- **macOS-only**: `common/packages.nix` (`darwinPackages`) — imported via `systems/aarch64-darwin/home.nix`
+- **macOS-only**: `common/packages.nix` (`darwinSystemPackages`) —
+  imported via `systems/aarch64-darwin/default.nix`
 - **macOS GUI apps**: `systems/aarch64-darwin/homebrew/`
 
 **Never** put macOS-only packages (like `reattach-to-user-namespace`)
@@ -102,6 +108,11 @@ Prose wraps at 80 chars (MD013); tables and code blocks are exempt.
    modules, not `lib.optionals` in import lists (infinite recursion)
 9. **Ghostty is macOS-only** — guarded with
    `lib.mkIf (!pkgs.stdenv.isLinux)` in `common/ghostty/default.nix`
+10. **`/etc/static` must be a symlink** — if it is ever a real
+    directory, activation nests a link inside it, links nothing into
+    `/etc` and still exits 0 (no `nix.conf`, stock `/etc/zshrc`).
+    Check `ls -la /etc/static` and `nix store info` (`Trusted: 1`)
+    when system settings seem ignored, especially after macOS upgrades
 
 ## Profiles
 
@@ -119,8 +130,8 @@ custom = mkHomeManagerConfig {
 
 ```bash
 nixswitch --show-trace    # Debug macOS build issues
-hmswitch --show-trace     # Debug Linux build issues
+nixswitch --show-trace    # Debug Linux build issues (same command)
 sudo darwin-rebuild rollback    # macOS emergency rollback
 home-manager --rollback         # Linux emergency rollback
-nix-clean                       # Cleanup (keeps 7 days)
+nix-clean                       # Manual cleanup (keeps 7 days; nix.gc runs weekly on macOS)
 ```

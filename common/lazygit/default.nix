@@ -1,7 +1,12 @@
-_:
+{ config, ... }:
 
+let
+  configFile = "${config.xdg.configHome}/lazygit/config.yml";
+in
 {
-  # xdg.configFile resolves the per-platform path (macOS Application Support vs Linux .config).
+  # lazygit reads ~/Library/Application Support on macOS, not ~/.config.
+  home.sessionVariables.LG_CONFIG_FILE = configFile;
+
   xdg.configFile."lazygit/config.yml".text = ''
     gui:
       theme:

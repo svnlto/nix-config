@@ -1,23 +1,6 @@
 {
   description = "Cross-platform Nix configuration";
 
-  # Build performance optimizations
-  nixConfig = {
-    extra-substituters = [
-      "https://nix-community.cachix.org"
-      "https://cache.nixos.org"
-    ];
-    extra-trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
-    max-jobs = "auto";
-    cores = 0; # Use all available cores
-    builders-use-substitutes = true;
-    fallback = true;
-    keep-going = true;
-    log-lines = 25;
-  };
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     # Separately-pinned channel for hand-picked fresh tools (see
@@ -185,6 +168,8 @@
           extraModules = [
             ./systems/aarch64-darwin/homebrew/personal.nix
             ./systems/aarch64-darwin/vm-host.nix
+            # herdr itself is a rick-only brew (homebrew/personal.nix).
+            { home-manager.sharedModules = [ ./common/herdr ]; }
           ];
         };
         "schwifty" = mkDarwinSystem {
@@ -210,6 +195,16 @@
           username = defaultUsername;
           system = "aarch64-linux";
         };
+      };
+
+      # `nix flake check` ignores darwin/home configurations, so expose each
+      # host's toplevel here to have it evaluated.
+      checks = {
+        aarch64-darwin = nixpkgs.lib.mapAttrs (
+          _: host: host.config.system.build.toplevel
+        ) self.darwinConfigurations;
+        x86_64-linux.minimal-x86 = self.homeConfigurations.minimal-x86.activationPackage;
+        aarch64-linux.minimal-arm = self.homeConfigurations.minimal-arm.activationPackage;
       };
 
       # Development shells

@@ -15,9 +15,8 @@ rec {
     nix-clean = "echo '🧹 Starting cleanup...' && nix-collect-garbage --delete-older-than 7d && echo '✨ Quick cleanup complete'";
     nix-clean-deep = "echo '🧹 Starting deep cleanup...' && nix-collect-garbage -d && nix store optimise && echo '✨ Deep cleanup complete'";
 
-    nix-update = "nix flake update";
-    nix-check-updates = "nix flake show --json --all-systems | jq '.inputs'";
-    nix-upgrade = "nix flake update && nixswitch";
+    nix-update = "nix flake update --flake ~/.config/nix";
+    nix-upgrade = "nix flake update --flake ~/.config/nix && nixswitch";
 
     ports = "sudo lsof -i -P -n | grep LISTEN";
 

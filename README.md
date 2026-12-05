@@ -27,17 +27,16 @@ cd ~/.config/nix
 nix run home-manager -- switch --flake .#minimal-x86   # x86_64
 nix run home-manager -- switch --flake .#minimal-arm   # ARM64
 
-# After first install, the hmswitch alias is available:
-hmswitch
+# After first install, the nixswitch function is available:
+nixswitch
 ```
 
 ## Commands
 
 ```bash
 nixswitch                # Apply config (auto-detects platform)
-hmswitch                 # Apply Home Manager config (Linux)
 nix develop              # Dev shell with nixfmt, statix, deadnix, nil
-nix flake check          # Validate configuration
+nix flake check --all-systems  # Evaluate every host
 nixswitch --show-trace   # Debug build failures
 ```
 

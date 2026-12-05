@@ -23,11 +23,12 @@ let
   # 443; `#` comments allowed). The tunnel forwards each to the same loopback
   # port (resolved at morty, so ZPA DNS applies) and /etc/hosts pins the names
   # to 127.0.0.1. :443 is privileged, so it lands on :8443 and a root socat
-  # relays loopback :443 -> :8443 (one :443 host only). Every client (CLIs,
+  # relays loopback :443 -> :8443, so only the first :443 host is used; later
+  # ones are dropped with a warning instead of failing the tunnel. Every client (CLIs,
   # WebSockets) then reaches them with no proxy settings; TLS stays end-to-end
   # because the hostname and SNI are unchanged.
   forwardHosts = "/Users/${username}/.config/corp/forward-hosts";
-  readForwardHosts = ''grep -v '^[[:space:]]*#' "${forwardHosts}" 2>/dev/null | tr -d ' \t' | sed '/^$/d' '';
+  readForwardHosts = ''grep -v '^[[:space:]]*#' "${forwardHosts}" 2>/dev/null | tr -d ' \t' | sed '/^$/d' | awk -F: '{ p = (NF > 1 ? $2 : 443) } p == 443 && seen++ { print "forward-hosts: skipping extra :443 host " $1 > "/dev/stderr"; next } 1' '';
 
   # Resolves morty's current IP and holds open a SOCKS proxy on :1080. Waits for
   # the VM to boot + sshd to accept before launching ssh, so a transient empty IP

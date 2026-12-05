@@ -1,7 +1,7 @@
 ---
 description: Apply Nix config safely — stage untracked flake files, flake check, then switch
 argument-hint: "[--show-trace]"
-allowed-tools: Bash(git status:*), Bash(git add:*), Bash(nix flake check:*), Bash(nixswitch:*), Bash(darwin-rebuild:*), Bash(hmswitch:*)
+allowed-tools: Bash(git status:*), Bash(git add:*), Bash(nix flake check:*), Bash(nixswitch:*), Bash(darwin-rebuild:*)
 ---
 
 # Safe nixswitch

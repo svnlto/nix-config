@@ -1,6 +1,6 @@
 _:
 
-# morty (Zscaler VM) tooling isn't homebrew (ZCC installer, Avira manual, tailscale via nixpkgs). Empty by design.
+# Work Mac Homebrew. Shared baseline is homebrew/common.nix; add work-only casks here.
 {
   homebrew.casks = [ ];
 }

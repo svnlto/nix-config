@@ -4,9 +4,6 @@
   ...
 }:
 
-let
-  sharedZsh = import ../../common/zsh/shared.nix;
-in
 {
   imports = [
     ../../common/home-manager-base.nix
@@ -21,12 +18,6 @@ in
   nix = {
     package = pkgs.nix;
     settings.auto-optimise-store = true; # Linux can handle this better than macOS
-  };
-
-  # Linux-specific session variables (merged with shared config)
-  home.sessionVariables = sharedZsh.sessionVariables // {
-    EDITOR = "nvim";
-    NIX_SSL_CERT_FILE = "/etc/ssl/certs/ca-bundle.crt";
   };
 
   # Linux-specific ZSH initialization

@@ -37,9 +37,17 @@ in
   # from common/default.nix; use-case-hack is a case-insensitive-APFS workaround
   # that belongs only on darwin).
   nix = {
-    package = pkgs.nixVersions.nix_2_31;
     settings.use-case-hack = true;
     optimise.automatic = true;
+    gc = {
+      automatic = true;
+      interval = {
+        Weekday = 0;
+        Hour = 3;
+        Minute = 0;
+      };
+      options = "--delete-older-than ${toString constants.cleanup.generationRetentionDays}d";
+    };
   };
 
   programs.zsh.enable = true;
@@ -51,22 +59,6 @@ in
 
     activationScripts = {
       postActivation.text = lib.mkAfter ''
-        # Homebrew update/upgrade is handled by nix-darwin onActivation (homebrew/common.nix, corporate.nix override).
-
-        # Optional cleanup - only run if CLEANUP_ON_REBUILD is set
-        if [[ "$CLEANUP_ON_REBUILD" == "true" ]]; then
-          echo "==== Starting system cleanup ===="
-          # Clean up old generations (keep last ${toString constants.cleanup.generationRetentionDays} days)
-          nix-collect-garbage --delete-older-than ${toString constants.cleanup.generationRetentionDays}d || true
-
-          # Optimize nix store
-          nix store optimise || true
-
-          echo "==== System cleanup completed ===="
-        else
-          echo "ℹ️  Skipping automatic cleanup (set CLEANUP_ON_REBUILD=true to enable)"
-        fi >&2
-
         # No nix-darwin option for wallpaper. First run needs Automation (TCC)
         # approval; sets attached displays only.
         echo "==== Setting desktop wallpaper ====" >&2
