@@ -159,7 +159,7 @@
   "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5-5": {
-      "autoCompactWindow": 500000
+      "autoCompactWindow": "auto"
     }
   },
   "tui": "fullscreen",
