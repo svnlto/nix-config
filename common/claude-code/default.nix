@@ -28,8 +28,7 @@ let
   selectedSkills = pkgs.runCommand "claude-skills" { } ''
     mkdir -p $out
     cp -r ${terraform-skill-repo}/skills/terraform-skill $out/
-    mkdir -p $out/herdr
-    cp ${herdr-repo}/SKILL.md $out/herdr/
+    cp -r ${herdr-repo}/skills/herdr $out/
     cp -r ${elements-of-style-repo}/skills/writing-clearly-and-concisely $out/
     cp -r ${./skills}/* $out/
   '';

@@ -47,10 +47,7 @@ rec {
     glab
     lazygit
     direnv
-    # pipx's test suite is broken on nixpkgs 26.05 — skip until a backport lands.
-    (pipx.overridePythonAttrs (_: {
-      doCheck = false;
-    }))
+    pipx
     k9s
     home-manager
     htop
