@@ -1,4 +1,4 @@
-_:
+{ config, ... }:
 
 {
   programs.neovim = {
@@ -11,9 +11,14 @@ _:
     withPython3 = false;
   };
 
-  xdg.configFile."nvim/init.lua".source = ./init.lua;
-  xdg.configFile."nvim/lua" = {
-    source = ./lua;
-    recursive = true;
+  xdg.configFile = {
+    "nvim/init.lua".source = ./init.lua;
+    "nvim/lua" = {
+      source = ./lua;
+      recursive = true;
+    };
+    # Out-of-store so lazy.nvim can still write updates back into the repo copy.
+    "nvim/lazy-lock.json".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/common/neovim/lazy-lock.json";
   };
 }
