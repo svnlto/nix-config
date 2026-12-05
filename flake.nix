@@ -110,7 +110,8 @@
             {
               home-manager = {
                 useGlobalPkgs = true;
-                useUserPackages = false; # Must be false on macOS to create user profiles
+                # Keeps HM packages in ~/.nix-profile (ahead of the system profile on PATH), not /etc/profiles/per-user.
+                useUserPackages = false;
                 extraSpecialArgs = {
                   inherit inputs;
                   username = validUsername;

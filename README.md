@@ -51,7 +51,7 @@ common/
   claude-code/               # Claude Code settings, hooks, commands, skills
   neovim/ zsh/ git/ ssh/     # Tool configurations
   ghostty/ lazygit/          # Terminal configs (ghostty macOS-only)
-  profiles/                  # Optional opt-in modules
+  profiles/                  # Shared assets (wallpaper)
 systems/
   aarch64-darwin/            # macOS: homebrew, defaults, dock
   aarch64-linux/             # Linux: minimal container config
@@ -77,7 +77,7 @@ systems/
 # flake.nix — Linux
 "config-name" = mkHomeManagerConfig {
   username = "username";
-  extraModules = [ ./common/profiles/optional.nix ];  # optional
+  extraModules = [ ./path/to/extra-module.nix ];  # optional
 };
 ```
 

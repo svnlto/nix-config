@@ -3,6 +3,10 @@ _:
 {
   # v4.25+ reads the global config from XDG config, not ~/.gh-dash.yml.
   xdg.configFile."gh-dash/config.yml".text = ''
+    # Needed by {{.RepoPath}} (lazygit binding) and the checkout action.
+    repoPaths:
+      svnlto/*: ~/projects/private/*
+      svnlto/nix-config: ~/.config/nix
     prSections:
       - title: Mine
         filters: is:open author:@me sort:updated-desc

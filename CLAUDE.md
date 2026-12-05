@@ -114,17 +114,13 @@ Prose wraps at 80 chars (MD013); tables and code blocks are exempt.
     Check `ls -la /etc/static` and `nix store info` (`Trusted: 1`)
     when system settings seem ignored, especially after macOS upgrades
 
-## Profiles
+## Extending a host
 
-Optional modules in `common/profiles/` for extending configurations:
-
-```nix
-# In flake.nix
-custom = mkHomeManagerConfig {
-  username = "user";
-  extraModules = [ ./common/profiles/your-profile.nix ];
-};
-```
+Both builders take `extraModules` for host-specific additions: darwin
+modules for `mkDarwinSystem` (rick adds `vm-host.nix`, and herdr via
+`home-manager.sharedModules`), home-manager modules for
+`mkHomeManagerConfig`. `common/profiles/` holds only shared assets
+(the wallpaper), not modules.
 
 ## Troubleshooting
 

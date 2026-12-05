@@ -1,6 +1,5 @@
 k9s:
   liveViewAutoRefresh: true
-  screenDumpDir: /tmp/k9s-screen-dumps
   apiServerTimeout: 15s
   ui:
     logoless: true
