@@ -5,14 +5,6 @@ return {
 		"neovim/nvim-lspconfig",
 		opts = {
 			inlay_hints = { enabled = false }, -- Disable inlay hints by default (toggle with <leader>uh)
-			setup = {
-				golangci_lint_ls = function()
-					-- Disable: gopls staticcheck covers it, and v0.0.12 produces
-					-- false typecheck errors on multi-file packages
-					vim.lsp.enable("golangci_lint_ls", false)
-					return true -- returning true prevents LazyVim from configuring it
-				end,
-			},
 			-- Configure LSP servers
 			servers = {
 				-- YAML Language Server - exclude helm values files (handled by helm_ls)
@@ -29,29 +21,27 @@ return {
 						},
 					},
 				},
-				-- TypeScript/JavaScript
-				ts_ls = {
+				-- TypeScript/JavaScript (LazyVim's typescript extra runs vtsls, not ts_ls)
+				vtsls = {
 					settings = {
 						typescript = {
 							inlayHints = {
-								includeInlayParameterNameHints = "literal",
-								includeInlayParameterNameHintsWhenArgumentMatchesName = false,
-								includeInlayFunctionParameterTypeHints = false,
-								includeInlayVariableTypeHints = false,
-								includeInlayPropertyDeclarationTypeHints = false,
-								includeInlayFunctionLikeReturnTypeHints = false,
-								includeInlayEnumMemberValueHints = false,
+								parameterNames = { enabled = "literals", suppressWhenArgumentMatchesName = true },
+								parameterTypes = { enabled = false },
+								variableTypes = { enabled = false },
+								propertyDeclarationTypes = { enabled = false },
+								functionLikeReturnTypes = { enabled = false },
+								enumMemberValues = { enabled = false },
 							},
 						},
 						javascript = {
 							inlayHints = {
-								includeInlayParameterNameHints = "all",
-								includeInlayParameterNameHintsWhenArgumentMatchesName = false,
-								includeInlayFunctionParameterTypeHints = true,
-								includeInlayVariableTypeHints = true,
-								includeInlayPropertyDeclarationTypeHints = true,
-								includeInlayFunctionLikeReturnTypeHints = true,
-								includeInlayEnumMemberValueHints = true,
+								parameterNames = { enabled = "all", suppressWhenArgumentMatchesName = true },
+								parameterTypes = { enabled = true },
+								variableTypes = { enabled = true },
+								propertyDeclarationTypes = { enabled = true },
+								functionLikeReturnTypes = { enabled = true },
+								enumMemberValues = { enabled = true },
 							},
 						},
 					},
@@ -102,7 +92,7 @@ return {
 
 				-- OpenTofu
 				tofu_ls = {
-					filetypes = { "terraform", "tf", "opentofu" },
+					filetypes = { "terraform", "terraform-vars", "opentofu", "opentofu-vars" },
 				},
 
 				-- Lua (for Neovim config)
@@ -112,7 +102,6 @@ return {
 							runtime = { version = "LuaJIT" },
 							diagnostics = { globals = { "vim" } },
 							workspace = {
-								library = vim.api.nvim_get_runtime_file("", true),
 								checkThirdParty = false,
 							},
 							telemetry = { enable = false },
@@ -123,7 +112,6 @@ return {
 				-- Biome LSP (official integration)
 				biome = {
 					filetypes = { "javascript", "javascriptreact", "json", "jsonc", "typescript", "typescriptreact" },
-					root_markers = { "biome.json", "biome.jsonc", ".git" },
 				},
 			},
 		},
@@ -134,7 +122,6 @@ return {
 		"mason-org/mason.nvim",
 		opts = {
 			ensure_installed = {
-				"typescript-language-server",
 				"gopls",
 				"tofu-ls",
 				"lua-language-server",

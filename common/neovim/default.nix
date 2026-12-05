@@ -11,8 +11,9 @@ _:
     withPython3 = false;
   };
 
-  home.file.".config/nvim" = {
-    source = ./.;
+  xdg.configFile."nvim/init.lua".source = ./init.lua;
+  xdg.configFile."nvim/lua" = {
+    source = ./lua;
     recursive = true;
   };
 }

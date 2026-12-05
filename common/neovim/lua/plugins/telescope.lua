@@ -2,6 +2,7 @@
 return {
 	{
 		"ibhagwan/fzf-lua",
+		cmd = "FzfLua",
 		opts = {
 			defaults = {
 				formatter = "path.filename_first",

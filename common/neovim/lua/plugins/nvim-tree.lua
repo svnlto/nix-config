@@ -14,23 +14,6 @@ return {
 			"nvim-tree/nvim-web-devicons",
 		},
 		config = function()
-			-- Define all nvim-tree signs BEFORE setup to prevent sign_place errors
-			local signs = {
-				NvimTreeBookmarkIcon = { text = "", texthl = "NvimTreeSymlink" },
-				NvimTreeGitDirty = { text = "!", texthl = "NvimTreeGitDirty" },
-				NvimTreeGitStaged = { text = "+", texthl = "NvimTreeGitStaged" },
-				NvimTreeGitMerge = { text = "", texthl = "NvimTreeGitMerge" },
-				NvimTreeGitRenamed = { text = "»", texthl = "NvimTreeGitRenamed" },
-				NvimTreeGitNew = { text = "?", texthl = "NvimTreeGitNew" },
-				NvimTreeGitDeleted = { text = "✗", texthl = "NvimTreeGitDeleted" },
-				NvimTreeGitIgnored = { text = "◌", texthl = "NvimTreeGitIgnored" },
-			}
-
-			-- Define signs immediately, before nvim-tree setup
-			for name, opts in pairs(signs) do
-				pcall(vim.fn.sign_define, name, opts)
-			end
-
 			require("nvim-tree").setup({
 				-- Disable netrw completely
 				disable_netrw = true,
@@ -186,8 +169,11 @@ return {
 				end,
 			})
 
+			local group = vim.api.nvim_create_augroup("nvim_tree_config", { clear = true })
+
 			-- Auto-open nvim-tree on startup if no file specified
 			vim.api.nvim_create_autocmd("VimEnter", {
+				group = group,
 				callback = function()
 					if vim.fn.argc() == 0 then
 						require("nvim-tree.api").tree.open()
@@ -202,6 +188,7 @@ return {
 
 			-- Prevent nvim-tree from being the last window (use QuitPre, not BufEnter)
 			vim.api.nvim_create_autocmd("QuitPre", {
+				group = group,
 				callback = function()
 					local tree_wins = {}
 					local floating_wins = {}
@@ -223,20 +210,9 @@ return {
 				end,
 			})
 
-			-- Sync nvim-tree when opening files
-			vim.api.nvim_create_autocmd("BufEnter", {
-				callback = function()
-					if vim.bo.buftype == "" and vim.bo.filetype ~= "NvimTree" then
-						local ok, api = pcall(require, "nvim-tree.api")
-						if ok and api.tree.is_visible() then
-							api.tree.find_file({ buf = vim.api.nvim_get_current_buf() })
-						end
-					end
-				end,
-			})
-
 			-- Custom highlights for minimal Catppuccin theme (follows the active flavour)
 			vim.api.nvim_create_autocmd("ColorScheme", {
+				group = group,
 				callback = function()
 					local ok, palettes = pcall(require, "catppuccin.palettes")
 					if not ok then
@@ -255,26 +231,20 @@ return {
 						NvimTreeSymlink = { fg = c.sky },
 						NvimTreeFolderArrowClosed = { fg = c.surface2 },
 						NvimTreeFolderArrowOpen = { fg = c.surface2 },
-						NvimTreeGitDirty = { fg = c.subtext0 },
-						NvimTreeGitStaged = { fg = c.teal },
-						NvimTreeGitMerge = { fg = c.yellow },
-						NvimTreeGitRenamed = { fg = c.sky },
-						NvimTreeGitNew = { fg = c.peach },
-						NvimTreeGitDeleted = { fg = c.pink },
-						NvimTreeGitIgnored = { fg = c.surface2 },
+						NvimTreeGitDirtyIcon = { fg = c.subtext0 },
+						NvimTreeGitStagedIcon = { fg = c.teal },
+						NvimTreeGitMergeIcon = { fg = c.yellow },
+						NvimTreeGitRenamedIcon = { fg = c.sky },
+						NvimTreeGitNewIcon = { fg = c.peach },
+						NvimTreeGitDeletedIcon = { fg = c.pink },
+						NvimTreeGitIgnoredIcon = { fg = c.surface2 },
 					}
-					for group, spec in pairs(highlights) do
-						vim.api.nvim_set_hl(0, group, spec)
+					for name, spec in pairs(highlights) do
+						vim.api.nvim_set_hl(0, name, spec)
 					end
-				end,
-			})
-
-			-- Auto-refresh nvim-tree when files change
-			vim.api.nvim_create_autocmd({ "BufWritePost", "FileChangedShellPost" }, {
-				callback = function()
-					local api = require("nvim-tree.api")
-					if api.tree.is_visible() then
-						api.tree.reload()
+					-- highlight_git = "name" colours names via the FileHL groups
+					for _, status in ipairs({ "Dirty", "Staged", "Merge", "Renamed", "New", "Deleted", "Ignored" }) do
+						vim.api.nvim_set_hl(0, "NvimTreeGitFile" .. status .. "HL", { link = "NvimTreeGit" .. status .. "Icon" })
 					end
 				end,
 			})

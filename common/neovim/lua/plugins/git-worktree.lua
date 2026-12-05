@@ -180,12 +180,10 @@ local function switch()
 	})
 end
 
--- Register the keymap in `init`, not `keys`: a `keys` fragment flips fzf-lua
--- into keys-based lazy-loading, which stops it loading at startup and breaks
--- every other <cmd>FzfLua ...<cr> map (<leader><leader>, etc.) until pressed.
+-- `cmd` in telescope.lua keeps `<cmd>FzfLua ...<cr>` maps lazy-loading it.
 return {
 	"ibhagwan/fzf-lua",
-	init = function()
-		vim.keymap.set("n", "<leader>gw", switch, { desc = "Switch Worktree" })
-	end,
+	keys = {
+		{ "<leader>gw", switch, desc = "Switch Worktree" },
+	},
 }
