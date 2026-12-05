@@ -40,6 +40,18 @@ cat /tmp/operator.pub >>"/Users/${USER_NAME}/.ssh/authorized_keys"
 chown -R "${USER_NAME}" "/Users/${USER_NAME}/.ssh"
 chmod 600 "/Users/${USER_NAME}/.ssh/authorized_keys"
 
+# Key-only SSH: admin/admin is the public base-image default. New sessions only;
+# packer's already-authenticated connection is unaffected.
+cat >/etc/ssh/sshd_config.d/100-operator-only.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+EOF
+
+# The base image's host keys are shared by everyone who pulls it; mint our own
+# so the host-side pin (vm-host.nix) means something.
+rm -f /etc/ssh/ssh_host_*
+ssh-keygen -A
+
 # 5. tart guest agent (clipboard via vdagent + `tart exec`). Pinned + verified;
 #    binary + both launchd units, WorkingDirectory /var/empty.
 ga=$(mktemp)

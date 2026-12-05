@@ -57,7 +57,8 @@ let
     done < <(${readForwardHosts})
     exec /usr/bin/ssh -N -D 127.0.0.1:1080 "''${fwd[@]}" \
       -i "$HOME/.ssh/morty_operator" \
-      -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+      -o IdentitiesOnly=yes -o HostKeyAlias=morty \
+      -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.config/corp/morty_known_hosts" \
       -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes \
       admin@"$ip"
   '';

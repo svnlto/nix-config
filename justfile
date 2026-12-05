@@ -98,6 +98,8 @@ build-work-vm operator_pub force="":
     fi
     packer init systems/aarch64-darwin/vm/morty.pkr.hcl
     packer build -var "operator_pub={{ operator_pub }}" systems/aarch64-darwin/vm/morty.pkr.hcl
+    # New golden image, new host keys: drop the old pin so the tunnel re-pins.
+    rm -f "$HOME/.config/corp/morty_known_hosts"
 
 # CoW-clone the daily VM from the golden image. Never clone morty after sign-in.
 spawn-morty:
