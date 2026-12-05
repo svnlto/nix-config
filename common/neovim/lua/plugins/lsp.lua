@@ -7,6 +7,8 @@ return {
 			inlay_hints = { enabled = false }, -- Disable inlay hints by default (toggle with <leader>uh)
 			-- Configure LSP servers
 			servers = {
+				-- Mason's cargo build links Nix-store libs that GC deletes; use the nixpkgs nil instead
+				nil_ls = { mason = false },
 				-- YAML Language Server - exclude helm values files (handled by helm_ls)
 				yamlls = {
 					filetypes = { "yaml", "yaml.docker-compose", "yaml.gitlab" },

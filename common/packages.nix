@@ -71,6 +71,7 @@ rec {
     spec-kit
     jq
     yq-go
+    nil
   ];
 
   darwinSystemPackages = with pkgs; [
