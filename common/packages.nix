@@ -17,11 +17,18 @@ let
     dontCheckRuntimeDeps = true;
   };
 
-  copierWithExtensions = python3Packages.toPythonApplication (
-    python3Packages.copier.overridePythonAttrs (old: {
-      dependencies = old.dependencies ++ [ copier-template-extensions ];
-    })
-  );
+  # A withPackages env, not toPythonApplication: template tasks run
+  # `_copier_python` (sys.executable), which only the env's python wrapper
+  # points at an interpreter that has copier's deps. Only bin/copier is exposed
+  # so the env's python3 stays off PATH.
+  copierEnv = pkgs.python3.withPackages (ps: [
+    ps.copier
+    copier-template-extensions
+  ]);
+  copierWithExtensions = pkgs.runCommand "copier-${python3Packages.copier.version}" { } ''
+    mkdir -p $out/bin
+    ln -s ${copierEnv}/bin/copier $out/bin/copier
+  '';
 in
 rec {
   corePackages = with pkgs; [
