@@ -46,7 +46,7 @@ while IFS=$'\t' read -r prompt expected; do
   total=$((total + 1))
 
   json=$(claude -p "Route this user prompt to the correct skill or agent: «${prompt}»" --append-system-prompt "$SYS" \
-         --model "$MODEL" --effort low --strict-mcp-config --output-format json 2>/dev/null)
+         --model "$MODEL" --effort low --strict-mcp-config --output-format json </dev/null 2>/dev/null)
   raw=$(jq -r '.result // empty' <<<"$json" 2>/dev/null)
   c=$(jq -r '.total_cost_usd // 0' <<<"$json" 2>/dev/null)
   cost=$(awk -v a="$cost" -v b="${c:-0}" 'BEGIN { printf "%.6f", a + b }' 2>/dev/null || echo "$cost")
@@ -61,6 +61,8 @@ while IFS=$'\t' read -r prompt expected; do
   printf '%s  %-22s → %-22s  %s\n' "$mark" "$expected" "$pick" "$prompt"
   [[ $VERBOSE -eq 1 ]] && printf '      raw: %s\n' "$raw"
 done < "$CASES"
+
+((total > 0)) || { echo "no cases matched FILTER='$FILTER'" >&2; exit 2; }
 
 echo "────────────────────────────────────────"
 printf 'routing hit rate: %d/%d (model %s, $%.2f)\n' "$pass" "$total" "$MODEL" "$cost"

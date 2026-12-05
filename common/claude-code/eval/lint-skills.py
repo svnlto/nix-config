@@ -12,6 +12,7 @@ Exits non-zero on any error.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -27,8 +28,10 @@ ROOT = Path(__file__).resolve().parent.parent  # common/claude-code
 SKILLS_DIR = ROOT / "skills"
 AGENTS_DIR = ROOT / "agents"
 
+NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
-def parse_frontmatter(text: str) -> dict[str, str] | None:
+
+def parse_frontmatter(text: str, problems: list[str]) -> dict[str, str] | None:
     """Return a dict of top-level scalar keys from a leading --- block.
 
     Handles inline scalars, quoted scalars, and folded/literal blocks
@@ -52,6 +55,8 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
             key, _, rest = line.partition(":")
             key = key.strip()
             rest = rest.strip()
+            if key in out:
+                problems.append(f"duplicate `{key}:` key")
             if rest in (">", ">-", "|", "|-", ">+", "|+"):
                 # folded/literal block: gather more-indented following lines
                 collected = []
@@ -62,6 +67,9 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
                 out[key] = " ".join(c for c in collected if c).strip()
                 continue
             out[key] = rest.strip().strip('"').strip("'")
+            nxt = body[i + 1] if i + 1 < len(body) else ""
+            if rest and nxt.strip() and nxt[0].isspace():
+                problems.append(f"`{key}:` continues on an indented line; use `>` or one line")
         i += 1
     return out
 
@@ -77,12 +85,19 @@ def lint_skill(skill_dir: Path, errors: list[str]) -> None:
     if not md.is_file():
         errors.append(f"{label}: missing SKILL.md")
         return
-    fm = parse_frontmatter(md.read_text())
+    problems: list[str] = []
+    fm = parse_frontmatter(md.read_text(), problems)
     if fm is None:
         errors.append(f"{label}: missing or unterminated frontmatter")
         return
+    errors.extend(f"{label}: {p}" for p in problems)
     name = fm.get("name", "")
     check(bool(name), f"{label}: no `name:` field", errors)
+    check(
+        bool(NAME_RE.match(name)) and len(name) <= 64,
+        f"{label}: name '{name}' must be lowercase letters, digits and hyphens, max 64",
+        errors,
+    )
     check(
         name == skill_dir.name,
         f"{label}: name '{name}' != directory '{skill_dir.name}'",
@@ -100,12 +115,19 @@ def lint_skill(skill_dir: Path, errors: list[str]) -> None:
 def lint_agent(md: Path, local_skills: set[str], errors: list[str]) -> None:
     label = f"agents/{md.name}"
     stem = md.stem
-    fm = parse_frontmatter(md.read_text())
+    problems: list[str] = []
+    fm = parse_frontmatter(md.read_text(), problems)
     if fm is None:
         errors.append(f"{label}: missing or unterminated frontmatter")
         return
+    errors.extend(f"{label}: {p}" for p in problems)
     name = fm.get("name", "")
     check(bool(name), f"{label}: no `name:` field", errors)
+    check(
+        bool(NAME_RE.match(name)) and len(name) <= 64,
+        f"{label}: name '{name}' must be lowercase letters, digits and hyphens, max 64",
+        errors,
+    )
     check(name == stem, f"{label}: name '{name}' != filename '{stem}'", errors)
     desc = fm.get("description", "")
     check(bool(desc), f"{label}: no `description:` field", errors)

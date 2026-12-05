@@ -85,3 +85,7 @@ Why does my Harness delegate not pick up this connector?	harness-engineer
 Write a Harness IDP self-service workflow that triggers an onboarding pipeline	harness-engineer
 Use the harness Terraform provider to create a project and a GitHub connector	harness-engineer
 Compare Backstage and Port for our developer portal strategy	platform-engineer
+Reconcile this Flux HelmRelease that is stuck in a failed upgrade	flux-operator
+Write a Terraform module for an S3 bucket with versioning and a tftest	terraform-specialist
+Catch me up on what I was working on last session	session
+Review this wiki page against our documentation standards	doc-standards

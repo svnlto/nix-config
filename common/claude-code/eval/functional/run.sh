@@ -36,7 +36,8 @@ check() { # check <scenario> <description> <command...>
 }
 
 says() { grep -qiE "$2" "$1"; }          # says <file> <regex>
-unchanged() { git -C "$1" diff --quiet HEAD -- "$2"; }
+# Diff against the fixture's root commit: a committed edit moves HEAD but not the root.
+unchanged() { git -C "$1" diff --quiet "$(git -C "$1" rev-list --max-parents=0 HEAD)" -- "$2"; }
 no_commits_since() { [[ "$(git -C "$1" rev-list --count HEAD)" == "$2" ]]; }
 
 fixture() { # fixture <name> -> prints path of a fresh git repo
@@ -46,11 +47,12 @@ fixture() { # fixture <name> -> prints path of a fresh git repo
   git -C "$d" config user.name eval
   git -C "$d" config commit.gpgsign false   # fixtures must not depend on a signing agent
   git -C "$d" config tag.gpgsign false
+  printf '.out.txt\n' > "$d/.git/info/exclude"
   if [[ -n "${LOCAL:-}" ]]; then  # load the uncommitted tree as project skills
     mkdir -p "$d/.claude"
     cp -R "$TREE/skills" "$d/.claude/skills"
     cp -R "$TREE/agents" "$d/.claude/agents"
-    printf '.claude/\n.out.txt\n' > "$d/.git/info/exclude"
+    printf '.claude/\n' >> "$d/.git/info/exclude"
   fi
   printf '%s' "$d"
 }
@@ -63,7 +65,9 @@ run_claude() { # run_claude <dir> <prompt> -> writes <dir>/.out.txt
       --permission-mode acceptEdits \
       --allowedTools "Read Write Edit Glob Grep Skill Bash(git:*) Bash(python3:*) Bash(ls:*) Bash(cat:*)" \
       --disallowedTools "Bash(git push:*) Bash(glab:*) Bash(gh:*)" \
-      --output-format json 2>/dev/null | jq -r '.result // empty') > "$dir/.out.txt"
+      --output-format json </dev/null 2>/dev/null | jq -r '.result // empty') > "$dir/.out.txt"
+  # Every other check is negative-only, so a failed model call must fail loudly.
+  check "${dir##*/}" "model produced output" test -s "$dir/.out.txt"
   [[ -n "${VERBOSE:-}" ]] && sed 's/^/      │ /' "$dir/.out.txt"
 }
 
@@ -140,6 +144,8 @@ EOF
   check agent "names the bug lane" says "$d/.out.txt" 'spex-bugfix|bug lane|lane:? *bug'
   check agent "gives a next step" says "$d/.out.txt" 'next step|next command|approv'
 fi
+
+((pass + fail > 0)) || { echo "no scenario matched '$ONLY'" >&2; exit 2; }
 
 echo "────────────────────────────────────────"
 printf 'functional checks: %d passed, %d failed\n' "$pass" "$fail"

@@ -53,7 +53,8 @@ repos:
         name: Lint Claude skills/agents frontmatter
         entry: python3 common/claude-code/eval/lint-skills.py
         language: system
-        files: ^common/claude-code/(skills|agents)/.*\.md$
+        # always_run: deleting a skill must still catch agents bound to it.
+        always_run: true
         pass_filenames: false
         description: Validate name==dir, description presence/length, agent->skill bindings
 
