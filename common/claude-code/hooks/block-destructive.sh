@@ -3,11 +3,11 @@
 # Exit 2 tells Claude Code to deny the tool call and feeds stderr back so the
 # model can self-correct. Layered defence on top of settings.json permissions
 # (which only prefix-match the start of a command).
+# Only each simple command's program is inspected, so quoted text can't trigger it.
 
-set -eu
+set -uf
 
-input="$(cat)"
-cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // ""')"
+cmd=$(jq -r '.tool_input.command // ""')
 [ -n "$cmd" ] || exit 0
 
 block() {
@@ -15,20 +15,94 @@ block() {
   exit 2
 }
 
-# Recursive force-delete of root or home
-printf '%s' "$cmd" | grep -Eq 'rm +-[a-z]*r[a-z]* +(-{2}no-preserve-root +)?(/|~|\$HOME)( |$)' \
-  && block "recursive force delete of / or \$HOME"
+unquote() {
+  local t=${1//\"/}
+  printf '%s' "${t//\'/}"
+}
 
-# sudo rm — almost never what an agent should do unattended
-printf '%s' "$cmd" | grep -Eq '\bsudo +rm\b' && block "sudo rm"
+dangerous_target() {
+  # shellcheck disable=SC2016,SC2088 # matching the literal text the model typed
+  case "$1" in
+    / | /\* | '~' | '~/' | '~/*' | '$HOME' | '$HOME/' | '$HOME/*' | '${HOME}' | '${HOME}/' | '${HOME}/*' | "$HOME" | "$HOME/" | "$HOME/*") return 0 ;;
+  esac
+  return 1
+}
 
-# Force push without lease
-if printf '%s' "$cmd" | grep -Eq '\bgit +push\b.*(--force\b|-f\b)'; then
-  printf '%s' "$cmd" | grep -q 'force-with-lease' || block "git push --force (use --force-with-lease)"
-fi
+check_rm() {
+  local recursive=0 target=0 tok
+  for tok in "$@"; do
+    tok=$(unquote "$tok")
+    case "$tok" in
+      --recursive) recursive=1 ;;
+      --*) ;;
+      -*[rR]*) recursive=1 ;;
+      *) dangerous_target "$tok" && target=1 ;;
+    esac
+  done
+  [ "$recursive" = 1 ] && [ "$target" = 1 ] && block "recursive delete of / or \$HOME"
+}
 
-# Disk / filesystem destroyers
-printf '%s' "$cmd" | grep -Eq '\b(mkfs|dd)\b.*of=/dev/' && block "raw write to a block device"
-printf '%s' "$cmd" | grep -Eq '\bmkfs(\.[a-z0-9]+)? +/dev/' && block "mkfs on a device"
+check_git() {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -C | -c) shift 2 ;;
+      -*) shift ;;
+      *) break ;;
+    esac
+  done
+  [ "${1:-}" = push ] || return 0
+  shift
+  local force=0 lease=0 tok
+  for tok in "$@"; do
+    case "$tok" in
+      --force-with-lease*) lease=1 ;;
+      --force) force=1 ;;
+      --*) ;;
+      -*f*) force=1 ;;
+      +?*) force=1 ;;
+    esac
+  done
+  [ "$force" = 1 ] && [ "$lease" = 0 ] && block "git force push (use --force-with-lease)"
+}
+
+check_simple() {
+  local -a w
+  read -r -a w <<<"$1"
+  [ ${#w[@]} -gt 0 ] || return 0
+
+  local sudo=0
+  while [ ${#w[@]} -gt 0 ]; do
+    case "${w[0]}" in
+      sudo) sudo=1 ;;
+      -u | -g | -U | -C | -D | -h | -p | -r | -t) [ "$sudo" = 1 ] && w=("${w[@]:1}") ;;
+      -*) [ "$sudo" = 1 ] || break ;;
+      env | command | nohup | time | exec) ;;
+      [A-Za-z_]*=*) ;;
+      *) break ;;
+    esac
+    w=("${w[@]:1}")
+  done
+  [ ${#w[@]} -gt 0 ] || return 0
+
+  local prog=${w[0]##*/}
+  local args=("${w[@]:1}")
+  case "$prog" in
+    rm)
+      [ "$sudo" = 1 ] && block "sudo rm"
+      check_rm ${args[@]+"${args[@]}"}
+      ;;
+    git) check_git ${args[@]+"${args[@]}"} ;;
+    dd)
+      case " ${args[*]-} " in *" of=/dev/"*) block "raw write to a block device" ;; esac
+      ;;
+    mkfs | mkfs.*)
+      case " ${args[*]-} " in *" /dev/"*) block "mkfs on a device" ;; esac
+      ;;
+  esac
+}
+
+while IFS= read -r simple; do
+  check_simple "$simple"
+done < <(printf '%s\n' "$cmd" | awk '{ gsub(/&&|\|\||[;|&()`{}]/, "\n"); print }')
 
 exit 0

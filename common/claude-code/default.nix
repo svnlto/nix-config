@@ -43,6 +43,8 @@ in
 
     ".claude/hooks/block-destructive.sh".source = ./hooks/block-destructive.sh;
 
+    ".claude/hooks/pre-commit-on-edit.sh".source = ./hooks/pre-commit-on-edit.sh;
+
     ".claude/CLAUDE.md".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/common/claude-code/CLAUDE.md";
 
