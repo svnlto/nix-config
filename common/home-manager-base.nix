@@ -1,4 +1,4 @@
-{ username, ... }:
+{ lib, username, ... }:
 
 let
   sharedZsh = import ./zsh/shared.nix;
@@ -21,4 +21,9 @@ in
   home.sessionPath = sharedZsh.sessionPath;
 
   home.file.".config/oh-my-posh/default.omp.json".source = ./zsh/default.omp.json;
+
+  # Terraform skips the plugin cache if its directory is missing
+  home.activation.terraformPluginCache = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/.terraform.d/plugin-cache"
+  '';
 }
