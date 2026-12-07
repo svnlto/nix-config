@@ -5,7 +5,7 @@ let
 in
 {
   # GUI terminal — skip on Linux containers/servers
-  home.file.".config/ghostty/config" = lib.mkIf (!pkgs.stdenv.isLinux) {
+  home.file.".config/ghostty/config" = lib.mkIf (!pkgs.stdenv.hostPlatform.isLinux) {
     text = ''
       theme = Catppuccin Mocha
 
@@ -32,7 +32,7 @@ in
 
       mouse-hide-while-typing = true
 
-      ${lib.optionalString pkgs.stdenv.isDarwin ''
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
         macos-option-as-alt = true
       ''}
       confirm-close-surface = false

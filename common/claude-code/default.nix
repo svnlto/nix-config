@@ -62,7 +62,7 @@ in
     ".claude/.keep".text = "";
 
     # Owner's skill context files (vault path, team roles, house style) live in the private vault.
-    ".claude/context" = lib.mkIf (pkgs.stdenv.isDarwin && username == "svenlito") {
+    ".claude/context" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && username == "svenlito") {
       source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Documents/obsidian-vault/Meta/claude-context";
     };
   };
@@ -83,7 +83,7 @@ in
     '';
 
     # Granted via settings.local.json so the committed settings.json stays host-agnostic.
-    claudeVaultDir = lib.mkIf (pkgs.stdenv.isDarwin && username == "svenlito") (
+    claudeVaultDir = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && username == "svenlito") (
       config.lib.dag.entryAfter [ "writeBoundary" ] ''
         settingsLocal="${config.home.homeDirectory}/.claude/settings.local.json"
         vault="${config.home.homeDirectory}/Documents/obsidian-vault"

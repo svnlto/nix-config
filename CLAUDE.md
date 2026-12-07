@@ -105,7 +105,7 @@ Prose wraps at 80 chars (MD013); tables and code blocks are exempt.
 3. **No NixOS support** — no `boot.*`, `services.*`,
    `virtualisation.*` modules
 4. **Platform detection** — use
-   `pkgs.stdenv.isLinux`/`isDarwin` and `lib.mkIf`
+   `pkgs.stdenv.hostPlatform.isLinux`/`isDarwin` and `lib.mkIf`
 5. **Cross-platform paths** — use `xdg.configFile` not
    hardcoded `Library/Application Support/`
 6. **ZSH uses `initContent`** not deprecated `initExtra`
@@ -114,7 +114,7 @@ Prose wraps at 80 chars (MD013); tables and code blocks are exempt.
 8. **Imports can't depend on pkgs** — use `lib.mkIf` inside
    modules, not `lib.optionals` in import lists (infinite recursion)
 9. **Ghostty is macOS-only** — guarded with
-   `lib.mkIf (!pkgs.stdenv.isLinux)` in `common/ghostty/default.nix`
+   `lib.mkIf (!pkgs.stdenv.hostPlatform.isLinux)` in `common/ghostty/default.nix`
 10. **`/etc/static` must be a symlink** — if it is ever a real
     directory, activation nests a link inside it, links nothing into
     `/etc` and still exits 0 (no `nix.conf`, stock `/etc/zshrc`).

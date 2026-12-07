@@ -2,17 +2,17 @@
 
 {
   # Darwin gets a Nix-managed SSH config file and public keys; Linux uses read-only programs.ssh instead.
-  home.file.".ssh/config" = lib.mkIf pkgs.stdenv.isDarwin { source = ./config; };
+  home.file.".ssh/config" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin { source = ./config; };
 
   # 1Password resolves per-host identities by fingerprint against these
-  home.file.".ssh/keys" = lib.mkIf pkgs.stdenv.isDarwin {
+  home.file.".ssh/keys" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     source = ./keys;
     recursive = true;
   };
 
   # enableDefaultConfig=false: HM injects its own Host * block first, and SSH is
   # first-match-wins, so the defaults would silently override these values.
-  programs.ssh = lib.mkIf pkgs.stdenv.isLinux {
+  programs.ssh = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     enableDefaultConfig = false;
     settings."*" = {
@@ -25,7 +25,7 @@
     };
   };
 
-  xdg.configFile."1Password/ssh/agent.toml" = lib.mkIf pkgs.stdenv.isDarwin {
+  xdg.configFile."1Password/ssh/agent.toml" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     source = ./agent.toml;
   };
 }

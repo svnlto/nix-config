@@ -7,7 +7,7 @@
 let
   signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFYK1c6kxYT6FzMEqckP04e2unQgTvFPyNEFzT/q/eXR";
   opSshSign =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
     else
       "/opt/1Password/op-ssh-sign";
@@ -89,7 +89,7 @@ in
       key = signingKey;
       format = "ssh";
       # Linux hosts are containers/servers without 1Password's op-ssh-sign.
-      signByDefault = pkgs.stdenv.isDarwin;
+      signByDefault = pkgs.stdenv.hostPlatform.isDarwin;
     };
   };
 
