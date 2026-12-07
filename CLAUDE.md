@@ -48,6 +48,12 @@ Defined in `flake.nix`:
   `systems/aarch64-darwin/corporate.nix` (a vendor-agnostic managed-Mac
   skeleton — fill in the employer's VPN CA / SSO / tooling there)
 - `minimal-x86` / `minimal-arm` — Linux home-manager (containers, cloud)
+- `devbox` — Linux home-manager profile for rick's personal dev machine,
+  an Apple container machine reached as `ssh devbox`. Rebuilt, never
+  repaired: `just devbox-up <ref>` / `just devbox-rebuild <ref>` clone
+  the flake from origin, so push the ref first. Image and bootstrap
+  scripts live in `systems/aarch64-darwin/devbox/`; the profile sets
+  `HM_FLAKE_PROFILE=devbox` so `nixswitch` inside the box applies it
 
 Every macOS host shares `homebrew/common.nix` (baseline) + its own
 `homebrew/<host>.nix` (host-specific brews/casks).
