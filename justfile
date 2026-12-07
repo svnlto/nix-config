@@ -23,8 +23,8 @@ switch:
           --flake .#"$(scutil --get LocalHostName)" ;;
       Linux)
         case "$(uname -m)" in
-          x86_64)        home-manager switch --flake .#minimal-x86 ;;
-          aarch64|arm64) home-manager switch --flake .#minimal-arm ;;
+          x86_64)        home-manager switch --flake .#"${HM_FLAKE_PROFILE:-minimal-x86}" ;;
+          aarch64|arm64) home-manager switch --flake .#"${HM_FLAKE_PROFILE:-minimal-arm}" ;;
           *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
         esac ;;
       *) echo "unsupported OS: $(uname -s)" >&2; exit 1 ;;

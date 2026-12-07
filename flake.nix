@@ -24,9 +24,11 @@
       url = "github:antonbabenko/terraform-skill";
       flake = false;
     };
+    # A flake (not flake=false): the devbox profile builds herdr from it, and
+    # common/claude-code still reads its source tree as a path.
     cc-herdr = {
       url = "github:ogulcancelik/herdr";
-      flake = false;
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     cc-elements-of-style = {
       url = "github:obra/the-elements-of-style";
@@ -196,6 +198,13 @@
           username = defaultUsername;
           system = "aarch64-linux";
         };
+        # Personal dev machine: an Apple container machine on rick
+        # (`just devbox-up`).
+        devbox = mkHomeManagerConfig {
+          username = defaultUsername;
+          system = "aarch64-linux";
+          extraModules = [ ./systems/aarch64-linux/devbox.nix ];
+        };
       };
 
       # `nix flake check` ignores darwin/home configurations, so expose each
@@ -205,7 +214,10 @@
           _: host: host.config.system.build.toplevel
         ) self.darwinConfigurations;
         x86_64-linux.minimal-x86 = self.homeConfigurations.minimal-x86.activationPackage;
-        aarch64-linux.minimal-arm = self.homeConfigurations.minimal-arm.activationPackage;
+        aarch64-linux = {
+          minimal-arm = self.homeConfigurations.minimal-arm.activationPackage;
+          devbox = self.homeConfigurations.devbox.activationPackage;
+        };
       };
 
       # Development shells

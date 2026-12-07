@@ -23,16 +23,17 @@
   # Linux-specific ZSH initialization
   programs.zsh.initContent = ''
 
-    # nixswitch function - auto-detects architecture
+    # nixswitch function - auto-detects architecture; HM_FLAKE_PROFILE
+    # (set by a profile such as devbox) overrides the default target
     nixswitch() {
       ARCH=$(uname -m)
 
       case $ARCH in
         x86_64)
-          home-manager switch --flake ~/.config/nix#minimal-x86
+          home-manager switch --flake ~/.config/nix#''${HM_FLAKE_PROFILE:-minimal-x86}
           ;;
         aarch64|arm64)
-          home-manager switch --flake ~/.config/nix#minimal-arm
+          home-manager switch --flake ~/.config/nix#''${HM_FLAKE_PROFILE:-minimal-arm}
           ;;
         *)
           echo "❌ Unsupported architecture: $ARCH"
