@@ -116,7 +116,7 @@ spawn-morty:
 
 # --- devbox (personal dev machine) -----------------------------------------
 # An Apple container machine built from this flake; not Jetify's `devbox` CLI.
-# Untracked inputs: ~/.config/devbox/{repos,ssh_config.local}, ~/.gitconfig-local,
+# Untracked inputs: ~/.config/devbox/ssh_config.local, ~/.gitconfig-local,
 # ~/.ssh/known_hosts.
 
 # Create the devbox machine from <ref> (must be pushed: the box clones origin)
@@ -148,7 +148,6 @@ devbox-up ref="main":
       fi
     }
     stage "$key.pub" operator.pub
-    stage "$cfg/repos" repos
     stage "$cfg/ssh_config.local" ssh_config.local
     stage "$HOME/.gitconfig-local" gitconfig-local
     stage "$HOME/.ssh/known_hosts" known_hosts
@@ -157,12 +156,8 @@ devbox-up ref="main":
 
     printf 'devbox %s\n' "$(echo 'cut -d" " -f1,2 /etc/ssh/ssh_host_ed25519_key.pub' | in_box --root -- bash -s)" >"$cfg/known_hosts"
     ssh devbox true
-    clone_rc=0
-    ssh devbox 'bash -s' <"$dir/clone-projects.sh" || clone_rc=$?
 
     echo "devbox ready. Next: herdr machine add devbox; then in the box: glab auth login, claude"
-    [ "$clone_rc" -eq 0 ] || echo "some project clones failed (listed above)" >&2
-    exit "$clone_rc"
 
 # Apply pushed <ref> of this flake inside devbox; projects, logins and images stay
 devbox-update ref="main":

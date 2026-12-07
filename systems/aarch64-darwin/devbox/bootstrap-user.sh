@@ -2,7 +2,7 @@
 # Per-box user setup for devbox, piped in by `just devbox-up` via
 # `container machine run`. apply-flake.sh then applies the config.
 # Reads staged files from $DEVBOX_IN (default /tmp/devbox-in): operator.pub
-# (required), ssh_config.local, gitconfig-local, repos, known_hosts (optional).
+# (required), ssh_config.local, gitconfig-local, known_hosts (optional).
 set -euo pipefail
 
 in=${DEVBOX_IN:-/tmp/devbox-in}
@@ -26,5 +26,4 @@ grep -qxF -f "$in/operator.pub" "$HOME/.ssh/authorized_keys" \
 
 install_optional ssh_config.local "$HOME/.ssh/config.local" 600
 install_optional gitconfig-local "$HOME/.gitconfig-local" 644
-install_optional repos "$HOME/.config/devbox/repos" 644
 install_optional known_hosts "$HOME/.ssh/known_hosts" 600
