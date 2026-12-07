@@ -1,5 +1,7 @@
 # Host-local overrides (untracked; e.g. corp hosts routed through the morty VM).
 Include ~/.ssh/config.local
+# Host-specific entries written by a host's own modules (e.g. rick's devbox).
+Include ~/.ssh/config.d/*
 
 Host github.com
   IdentityFile ~/.ssh/keys/github.pub

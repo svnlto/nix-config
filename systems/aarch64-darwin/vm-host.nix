@@ -327,4 +327,19 @@ in
       StandardErrorPath = "/tmp/morty-pac.log";
     };
   };
+
+  # devbox (Apple container machine, `just devbox-up`): sshd runs per connection
+  # inside the box, so nothing listens and the machine IP never matters. Full
+  # container path because GUI clients (Claude desktop) lack Homebrew on PATH.
+  home-manager.users.${username}.home.file.".ssh/config.d/devbox".text = ''
+    Host devbox
+      User ${username}
+      ProxyCommand /opt/homebrew/bin/container machine run --root -i -n devbox -- /usr/sbin/sshd -i
+      IdentityFile ~/.ssh/devbox_operator
+      IdentitiesOnly yes
+      ForwardAgent yes
+      HostKeyAlias devbox
+      UserKnownHostsFile ~/.config/devbox/known_hosts
+      StrictHostKeyChecking yes
+  '';
 }

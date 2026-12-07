@@ -113,3 +113,58 @@ spawn-morty:
     # The base image's serial is shared by all its users; Zscaler keys devices on it.
     tart set morty --random-serial
     echo "spawned morty. Run: tart run morty"
+
+# --- devbox (personal dev machine) -----------------------------------------
+# An Apple container machine built from this flake; not Jetify's `devbox` CLI.
+# Untracked inputs: ~/.config/devbox/{repos,ssh_config.local}, ~/.gitconfig-local.
+
+# Create the devbox machine from <ref> (must be pushed: the box clones origin)
+devbox-up ref="main":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=systems/aarch64-darwin/devbox
+    cfg="$HOME/.config/devbox"
+    key="$HOME/.ssh/devbox_operator"
+    flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
+    # Every in-box script goes over stdin: `container machine run` re-splits quoted args.
+    in_box() { container machine run -i -n devbox "$@"; }
+
+    if container machine inspect devbox >/dev/null 2>&1; then
+      echo "devbox exists; use: just devbox-rebuild {{ ref }}" >&2; exit 1
+    fi
+    git ls-remote --exit-code "$flake_url" "{{ ref }}" >/dev/null \
+      || { echo "ref {{ ref }} not on origin; push it first" >&2; exit 1; }
+
+    [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C devbox-operator -f "$key"
+    mkdir -p "$cfg"
+
+    container build --progress plain -t devbox-base:latest -f "$dir/Containerfile" "$dir" </dev/null
+    container machine create devbox-base:latest --name devbox --home-mount none --cpus 4 --memory 8G
+    in_box --root -- bash -s "$(id -un)" <"$dir/bootstrap-root.sh"
+
+    stage() { # <src> <name>: copy a rick file into the box's staging dir
+      if [ -f "$1" ]; then
+        printf 'mkdir -p /tmp/devbox-in && base64 -d >/tmp/devbox-in/%s <<"EOF"\n%s\nEOF\n' "$2" "$(base64 <"$1")" | in_box -- bash -s
+      fi
+    }
+    stage "$key.pub" operator.pub
+    stage "$cfg/repos" repos
+    stage "$cfg/ssh_config.local" ssh_config.local
+    stage "$HOME/.gitconfig-local" gitconfig-local
+    in_box -- bash -l -s "$flake_url" "{{ ref }}" <"$dir/bootstrap-user.sh"
+
+    printf 'devbox %s\n' "$(echo 'cut -d" " -f1,2 /etc/ssh/ssh_host_ed25519_key.pub' | in_box --root -- bash -s)" >"$cfg/known_hosts"
+    ssh devbox true
+    ssh devbox 'bash -s' <"$dir/clone-projects.sh" || echo "some project clones failed (listed above)" >&2
+
+    echo "devbox ready. Next: herdr machine add devbox; then in the box: glab auth login, claude"
+
+# Delete devbox (unpushed work, images and volumes are lost) and build it again
+devbox-rebuild ref="main":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    read -r -p 'Type "devbox" to delete it (unpushed work, images and volumes are lost): ' answer
+    [ "$answer" = devbox ] || { echo "not confirmed; nothing deleted" >&2; exit 1; }
+    container machine stop devbox >/dev/null 2>&1 || true
+    container machine delete devbox
+    just devbox-up "{{ ref }}"
