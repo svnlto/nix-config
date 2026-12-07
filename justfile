@@ -131,9 +131,10 @@ devbox-up ref="main":
     in_box() { container machine run -i -n devbox "$@"; }
 
     if container machine inspect devbox >/dev/null 2>&1; then
-      echo "devbox exists; use: just devbox-rebuild {{ ref }}" >&2; exit 1
+      echo "devbox exists; apply config changes with: just devbox-update {{ ref }}" >&2; exit 1
     fi
-    just _devbox-preflight "{{ ref }}"
+    just _devbox-ref-pushed "{{ ref }}"
+    container build --progress plain -t devbox-base:latest -f "$dir/Containerfile" "$dir" </dev/null
 
     [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C devbox-operator -f "$key"
     mkdir -p "$cfg"
@@ -151,7 +152,8 @@ devbox-up ref="main":
     stage "$cfg/ssh_config.local" ssh_config.local
     stage "$HOME/.gitconfig-local" gitconfig-local
     stage "$HOME/.ssh/known_hosts" known_hosts
-    in_box -- bash -l -s "$flake_url" "{{ ref }}" <"$dir/bootstrap-user.sh"
+    in_box -- bash -s <"$dir/bootstrap-user.sh"
+    in_box -- bash -l -s "$flake_url" "{{ ref }}" <"$dir/apply-flake.sh"
 
     printf 'devbox %s\n' "$(echo 'cut -d" " -f1,2 /etc/ssh/ssh_host_ed25519_key.pub' | in_box --root -- bash -s)" >"$cfg/known_hosts"
     ssh devbox true
@@ -162,23 +164,17 @@ devbox-up ref="main":
     [ "$clone_rc" -eq 0 ] || echo "some project clones failed (listed above)" >&2
     exit "$clone_rc"
 
-# Delete devbox (unpushed work, images and volumes are lost) and build it again
-devbox-rebuild ref="main":
+# Apply pushed <ref> of this flake inside devbox; projects, logins and images stay
+devbox-update ref="main":
     #!/usr/bin/env bash
     set -euo pipefail
-    just _devbox-preflight "{{ ref }}"
-    read -r -p 'Type "devbox" to delete it (unpushed work, images and volumes are lost): ' answer
-    [ "$answer" = devbox ] || { echo "not confirmed; nothing deleted" >&2; exit 1; }
-    container machine stop devbox >/dev/null 2>&1 || true
-    container machine delete devbox
-    just devbox-up "{{ ref }}"
+    flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
+    just _devbox-ref-pushed "{{ ref }}"
+    ssh devbox bash -l -s "$flake_url" "{{ ref }}" <systems/aarch64-darwin/devbox/apply-flake.sh
 
-# Checks a failed build should not get past: <ref> is on origin, the image builds
-_devbox-preflight ref:
+_devbox-ref-pushed ref:
     #!/usr/bin/env bash
     set -euo pipefail
-    dir=systems/aarch64-darwin/devbox
     flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
     git ls-remote --exit-code "$flake_url" "{{ ref }}" >/dev/null \
       || { echo "ref {{ ref }} not on origin; push it first" >&2; exit 1; }
-    container build --progress plain -t devbox-base:latest -f "$dir/Containerfile" "$dir" </dev/null

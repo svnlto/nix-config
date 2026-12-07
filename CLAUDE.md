@@ -49,9 +49,10 @@ Defined in `flake.nix`:
   skeleton — fill in the employer's VPN CA / SSO / tooling there)
 - `minimal-x86` / `minimal-arm` — Linux home-manager (containers, cloud)
 - `devbox` — Linux home-manager profile for rick's personal dev machine,
-  an Apple container machine reached as `ssh devbox`. Rebuilt, never
-  repaired: `just devbox-up <ref>` / `just devbox-rebuild <ref>` clone
-  the flake from origin, so push the ref first. Image and bootstrap
+  an Apple container machine reached as `ssh devbox`. `just devbox-up <ref>`
+  creates it; `just devbox-update <ref>` applies config changes in place
+  (projects, logins and images stay). Both pull the flake from origin, so
+  push the ref first. No recipe deletes the box. Image and bootstrap
   scripts live in `systems/aarch64-darwin/devbox/`; the profile sets
   `HM_FLAKE_PROFILE=devbox` so `nixswitch` inside the box applies it
 
