@@ -72,12 +72,13 @@ in
     claudeUserMcpServers = config.lib.dag.entryAfter [ "writeBoundary" ] ''
       claudeConfig="${config.home.homeDirectory}/.claude.json"
       [ -e "$claudeConfig" ] || echo '{}' > "$claudeConfig"
-      if ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$claudeConfig" ${userMcpJson} \
-        > "$claudeConfig.tmp"; then
-        run mv $VERBOSE_ARG "$claudeConfig.tmp" "$claudeConfig"
+      # Unique name: a fixed .claude.json.tmp vanished mid-merge while claude was running.
+      tmp=$(mktemp "$claudeConfig.XXXXXX")
+      if ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$claudeConfig" ${userMcpJson} > "$tmp"; then
+        run mv $VERBOSE_ARG "$tmp" "$claudeConfig"
       else
         echo "claudeUserMcpServers: jq merge failed, leaving ~/.claude.json untouched" >&2
-        rm -f "$claudeConfig.tmp"
+        rm -f "$tmp"
       fi
     '';
 
