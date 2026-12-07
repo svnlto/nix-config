@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Per-box root setup for devbox, piped in by `just devbox-up` via
+# `container machine run --root`. Usage: bootstrap-root.sh <user>
+# Image-level packages live in the Containerfile; this does what must differ
+# per box (host keys) or needs the running system (user groups, Nix daemon).
+set -euo pipefail
+
+user=${1:?usage: bootstrap-root.sh <user>}
+nix_installer="https://releases.nixos.org/nix/nix-2.36.0/install"
+nix_installer_sha="8388dfd4d3c3a0c2dc79f764d453eafcc244255f47c93c1958f4775af22f0353"
+
+ssh-keygen -A
+systemd-tmpfiles --create /usr/lib/tmpfiles.d/devbox-sshd.conf
+usermod -aG docker "$user"
+chsh -s /usr/bin/zsh "$user"
+
+if [ ! -d /nix ]; then
+  tmp=$(mktemp)
+  curl -fsSL "$nix_installer" -o "$tmp"
+  echo "$nix_installer_sha  $tmp" | sha256sum -c --quiet
+  sh "$tmp" --daemon --yes </dev/null
+  rm -f "$tmp"
+fi
