@@ -9,6 +9,8 @@ user=${1:?usage: bootstrap-root.sh <user>}
 nix_installer="https://releases.nixos.org/nix/nix-2.36.0/install"
 nix_installer_sha="8388dfd4d3c3a0c2dc79f764d453eafcc244255f47c93c1958f4775af22f0353"
 
+# Runs right after `container machine create`; logind (D-Bus) isn't up yet.
+systemctl is-system-running --wait >/dev/null || true
 ssh-keygen -A
 systemd-tmpfiles --create /usr/lib/tmpfiles.d/devbox-sshd.conf
 usermod -aG docker "$user"
