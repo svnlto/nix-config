@@ -25,3 +25,9 @@ if [ ! -d /nix ]; then
   sh "$tmp" --daemon --yes </dev/null
   rm -f "$tmp"
 fi
+
+# Lets the profile's nix.settings apply instead of warning on every nix command.
+if ! grep -q '^trusted-users' /etc/nix/nix.conf; then
+  echo "trusted-users = root $user" >>/etc/nix/nix.conf
+  systemctl restart nix-daemon
+fi

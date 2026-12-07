@@ -37,3 +37,6 @@ package-lock.json
 
 # Claude Code local overrides
 .claude/settings.local.json
+
+# home-manager nix.settings on Linux hosts, written into this checkout
+/nix.conf
