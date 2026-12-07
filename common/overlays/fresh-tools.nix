@@ -9,6 +9,7 @@ let
   };
 
   freshTools = [
+    "claude-code"
     "devbox"
     "glab"
     "spec-kit"

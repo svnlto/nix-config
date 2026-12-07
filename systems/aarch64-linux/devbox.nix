@@ -2,6 +2,7 @@
 # minimal-arm plus herdr, SSH and signing through the agent forwarded from
 # rick, and disk housekeeping for a sparse disk that only shrinks on fstrim.
 {
+  config,
   pkgs,
   lib,
   inputs,
@@ -15,7 +16,18 @@ in
   imports = [ ../../common/herdr ];
 
   home = {
-    packages = [ inputs.cc-herdr.packages.${pkgs.stdenv.hostPlatform.system}.herdr ];
+    # claude-code and pre-commit come from Homebrew on rick.
+    packages = [
+      inputs.cc-herdr.packages.${pkgs.stdenv.hostPlatform.system}.herdr
+      pkgs.claude-code
+      pkgs.pre-commit
+    ];
+
+    # Nix adds these only for login shells; `ssh devbox <cmd>` runs a plain zsh.
+    sessionPath = [
+      "${config.home.profileDirectory}/bin"
+      "/nix/var/nix/profiles/default/bin"
+    ];
 
     # nixswitch and `just switch` read this to pick #devbox over #minimal-arm.
     sessionVariables.HM_FLAKE_PROFILE = "devbox";
