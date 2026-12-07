@@ -2,7 +2,7 @@
 # Per-box user setup for devbox, piped in by `just devbox-up` via
 # `container machine run`. Usage: bootstrap-user.sh <flake-url> <ref>
 # Reads staged files from $DEVBOX_IN (default /tmp/devbox-in): operator.pub
-# (required), ssh_config.local, gitconfig-local, repos (optional).
+# (required), ssh_config.local, gitconfig-local, repos, known_hosts (optional).
 # DEVBOX_DRY_RUN=1 prints network/build steps instead of running them.
 set -euo pipefail
 
@@ -35,6 +35,7 @@ grep -qxF -f "$in/operator.pub" "$HOME/.ssh/authorized_keys" \
 install_optional ssh_config.local "$HOME/.ssh/config.local" 600
 install_optional gitconfig-local "$HOME/.gitconfig-local" 644
 install_optional repos "$HOME/.config/devbox/repos" 644
+install_optional known_hosts "$HOME/.ssh/known_hosts" 600
 
 if [ -d "$flake_dir/.git" ]; then
   run git -C "$flake_dir" fetch origin "$ref"

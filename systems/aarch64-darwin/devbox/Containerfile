@@ -5,7 +5,7 @@ FROM ubuntu:24.04
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      systemd systemd-sysv dbus sudo ca-certificates locales \
+      systemd systemd-sysv libpam-systemd dbus sudo ca-certificates locales \
       openssh-server zsh git curl xz-utils docker.io \
  && rm -rf /var/lib/apt/lists/* \
  # The docker base image blocks service starts during apt installs.

@@ -116,7 +116,8 @@ spawn-morty:
 
 # --- devbox (personal dev machine) -----------------------------------------
 # An Apple container machine built from this flake; not Jetify's `devbox` CLI.
-# Untracked inputs: ~/.config/devbox/{repos,ssh_config.local}, ~/.gitconfig-local.
+# Untracked inputs: ~/.config/devbox/{repos,ssh_config.local}, ~/.gitconfig-local,
+# ~/.ssh/known_hosts.
 
 # Create the devbox machine from <ref> (must be pushed: the box clones origin)
 devbox-up ref="main":
@@ -151,6 +152,7 @@ devbox-up ref="main":
     stage "$cfg/repos" repos
     stage "$cfg/ssh_config.local" ssh_config.local
     stage "$HOME/.gitconfig-local" gitconfig-local
+    stage "$HOME/.ssh/known_hosts" known_hosts
     in_box -- bash -l -s "$flake_url" "{{ ref }}" <"$dir/bootstrap-user.sh"
 
     printf 'devbox %s\n' "$(echo 'cut -d" " -f1,2 /etc/ssh/ssh_host_ed25519_key.pub' | in_box --root -- bash -s)" >"$cfg/known_hosts"

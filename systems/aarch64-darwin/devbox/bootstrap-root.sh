@@ -13,6 +13,8 @@ ssh-keygen -A
 systemd-tmpfiles --create /usr/lib/tmpfiles.d/devbox-sshd.conf
 usermod -aG docker "$user"
 chsh -s /usr/bin/zsh "$user"
+# A user manager without a login, so home-manager timers (nix.gc) run.
+loginctl enable-linger "$user"
 
 if [ ! -d /nix ]; then
   tmp=$(mktemp)
