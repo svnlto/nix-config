@@ -45,17 +45,24 @@ in
   };
 
   # `herdr plugin link` resolves to the store path, so re-link after every switch.
-  home.activation.herdrPluginLink = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    # Homebrew herdr on rick, the profile's own herdr on Linux (devbox).
-    herdr=$(command -v herdr || true)
-    for candidate in /opt/homebrew/bin/herdr "${config.home.profileDirectory}/bin/herdr"; do
-      [ -n "$herdr" ] || { [ -x "$candidate" ] && herdr=$candidate; }
-    done
-    if [ -n "$herdr" ]; then
-      for p in jj-status jj-workspace muster; do
-        run "$herdr" plugin link "${config.xdg.configHome}/herdr/plugins/$p" >/dev/null 2>&1 \
-          || echo "herdrPluginLink: linking $p failed" >&2
-      done
-    fi
-  '';
+  # After installPackages too: on a fresh devbox the profile's herdr only exists then.
+  home.activation.herdrPluginLink =
+    lib.hm.dag.entryAfter
+      [
+        "linkGeneration"
+        "installPackages"
+      ]
+      ''
+        # Homebrew herdr on rick, the profile's own herdr on Linux (devbox).
+        herdr=$(command -v herdr || true)
+        for candidate in /opt/homebrew/bin/herdr "${config.home.profileDirectory}/bin/herdr"; do
+          [ -n "$herdr" ] || { [ -x "$candidate" ] && herdr=$candidate; }
+        done
+        if [ -n "$herdr" ]; then
+          for p in jj-status jj-workspace muster; do
+            run "$herdr" plugin link "${config.xdg.configHome}/herdr/plugins/$p" >/dev/null 2>&1 \
+              || echo "herdrPluginLink: linking $p failed" >&2
+          done
+        fi
+      '';
 }
