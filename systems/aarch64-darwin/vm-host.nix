@@ -20,15 +20,20 @@ let
   };
 
   # Untracked file of corp hosts, one `host[:port]` per line (port defaults to
-  # 443; `#` comments allowed). The tunnel forwards each to the same loopback
-  # port (resolved at morty, so ZPA DNS applies) and /etc/hosts pins the names
-  # to 127.0.0.1. :443 is privileged, so it lands on :8443 and a root socat
-  # relays loopback :443 -> :8443, so only the first :443 host is used; later
-  # ones are dropped with a warning instead of failing the tunnel. Every client (CLIs,
-  # WebSockets) then reaches them with no proxy settings; TLS stays end-to-end
-  # because the hostname and SNI are unchanged.
+  # 443; `#` comments allowed). /etc/resolver sends each name to the gateway's
+  # DNS, which answers with gatewayAddress; the gateway relays every listed
+  # port there through the SOCKS tunnel, so names resolve and egress at morty
+  # (ZPA applies). gatewayAddress is a lo0 alias rather than loopback so VMs on
+  # this Mac (the Apple container machine) reach it over their default route
+  # and get the same names with no config inside the guest. A port with one
+  # host is a plain TCP relay (SSH works); a port with several routes by TLS
+  # SNI. TLS stays end-to-end because the hostname and SNI are unchanged.
   forwardHosts = "/Users/${username}/.config/corp/forward-hosts";
-  readForwardHosts = ''grep -v '^[[:space:]]*#' "${forwardHosts}" 2>/dev/null | tr -d ' \t' | sed '/^$/d' | awk -F: '{ p = (NF > 1 ? $2 : 443) } p == 443 && seen++ { print "forward-hosts: skipping extra :443 host " $1 > "/dev/stderr"; next } 1' '';
+  readForwardHosts = ''grep -v '^[[:space:]]*#' "${forwardHosts}" 2>/dev/null | tr -d ' \t' | sed '/^$/d' '';
+  # RFC 2544 benchmarking range: never routed, so it can't shadow corp, ZPA or Docker ranges.
+  gatewayAddress = "198.18.0.1";
+  gatewayDnsPort = "15353";
+  resolverMarker = "# corp-gateway (nix-darwin)";
 
   # Resolves morty's current IP and holds open a SOCKS proxy on :1080. Waits for
   # the VM to boot + sshd to accept before launching ssh, so a transient empty IP
@@ -46,16 +51,7 @@ let
       sleep 2
     done
     [ -n "$ip" ] || { echo "morty not reachable after 60s" >&2; exit 1; }
-    fwd=()
-    while read -r entry; do
-      host=''${entry%%:*}
-      port=443
-      [ "$host" = "$entry" ] || port=''${entry##*:}
-      local=$port
-      [ "$port" = 443 ] && local=8443
-      fwd+=(-L "127.0.0.1:$local:$host:$port")
-    done < <(${readForwardHosts})
-    exec /usr/bin/ssh -N -D 127.0.0.1:1080 "''${fwd[@]}" \
+    exec /usr/bin/ssh -N -D 127.0.0.1:1080 \
       -i "$HOME/.ssh/morty_operator" \
       -o IdentitiesOnly=yes -o HostKeyAlias=morty \
       -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.config/corp/morty_known_hosts" \
@@ -91,6 +87,135 @@ let
     srv.serve_forever()
   '';
 
+  # DNS for the forward-hosts names plus a TCP relay per listed port, both on
+  # gatewayAddress, egressing through the SOCKS tunnel. Runs as root to bind
+  # privileged ports on the alias, then drops to nobody.
+  corpGateway = pkgs.writeText "corp-gateway.py" ''
+    import asyncio, os, pwd, socket, struct, sys
+    from collections import defaultdict
+
+    HOSTS_FILE, ADDRESS, DNS_PORT = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    SOCKS = ("127.0.0.1", 1080)
+
+    def load(path):
+        routes = defaultdict(set)
+        with open(path) as f:
+            for line in f:
+                entry = line.split("#", 1)[0].strip().lower()
+                if entry:
+                    host, _, port = entry.partition(":")
+                    routes[int(port or 443)].add(host)
+        return routes
+
+    ROUTES = load(HOSTS_FILE)
+    NAMES = set().union(*ROUTES.values())
+
+    def covered(name, names):
+        return any(name == n or name.endswith("." + n) for n in names)
+
+    def log(msg):
+        print(msg, flush=True)
+
+    def dns_answer(q):
+        p, labels = 12, []
+        while q[p]:
+            labels.append(q[p + 1:p + 1 + q[p]].decode())
+            p += 1 + q[p]
+        qtype = struct.unpack(">H", q[p + 1:p + 3])[0]
+        question = q[12:p + 5]
+        if not covered(".".join(labels).lower(), NAMES):
+            return q[:2] + struct.pack(">HHHHH", 0x8183, 1, 0, 0, 0) + question
+        if qtype != 1:
+            return q[:2] + struct.pack(">HHHHH", 0x8180, 1, 0, 0, 0) + question
+        record = struct.pack(">HHHIH", 0xC00C, 1, 1, 30, 4) + socket.inet_aton(ADDRESS)
+        return q[:2] + struct.pack(">HHHHH", 0x8180, 1, 1, 0, 0) + question + record
+
+    class Dns(asyncio.DatagramProtocol):
+        def connection_made(self, transport):
+            self.transport = transport
+
+        def datagram_received(self, q, addr):
+            try:
+                self.transport.sendto(dns_answer(q), addr)
+            except (IndexError, struct.error, UnicodeDecodeError):
+                pass
+
+    def sni(hello):
+        p = 5 + 4 + 2 + 32
+        p += 1 + hello[p]
+        p += 2 + struct.unpack(">H", hello[p:p + 2])[0]
+        p += 1 + hello[p]
+        end = p + 2 + struct.unpack(">H", hello[p:p + 2])[0]
+        p += 2
+        while p + 4 <= end:
+            kind, size = struct.unpack(">HH", hello[p:p + 4])
+            p += 4
+            if kind == 0:
+                n = struct.unpack(">H", hello[p + 3:p + 5])[0]
+                return hello[p + 5:p + 5 + n].decode().lower()
+            p += size
+        return None
+
+    async def socks_connect(host, port):
+        r, w = await asyncio.open_connection(*SOCKS)
+        w.write(b"\x05\x01\x00")
+        await r.readexactly(2)
+        name = host.encode()
+        w.write(b"\x05\x01\x00\x03" + bytes([len(name)]) + name + struct.pack(">H", port))
+        reply = await r.readexactly(4)
+        if reply[1] != 0:
+            w.close()
+            raise ConnectionError(f"SOCKS refused {host}:{port} (code {reply[1]})")
+        size = {1: 4, 4: 16}.get(reply[3]) or (await r.readexactly(1))[0]
+        await r.readexactly(size + 2)
+        return r, w
+
+    async def pipe(r, w):
+        try:
+            while data := await r.read(65536):
+                w.write(data)
+                await w.drain()
+        except ConnectionError:
+            pass
+        finally:
+            w.close()
+
+    def relay(port, targets):
+        async def handle(cr, cw):
+            peer = cw.get_extra_info("peername")[0]
+            try:
+                first = b""
+                if len(targets) == 1:
+                    host = next(iter(targets))
+                else:
+                    header = await asyncio.wait_for(cr.readexactly(5), 10)
+                    first = header + await cr.readexactly(struct.unpack(">H", header[3:5])[0])
+                    host = sni(first)
+                    if not host or not covered(host, targets):
+                        raise ConnectionError(f"no route for SNI {host!r} on :{port}")
+                sr, sw = await socks_connect(host, port)
+                log(f"{peer} -> {host}:{port}")
+                sw.write(first)
+                await asyncio.gather(pipe(cr, sw), pipe(sr, cw))
+            except (OSError, asyncio.IncompleteReadError, asyncio.TimeoutError, IndexError, struct.error) as e:
+                log(f"{peer} :{port} failed: {e}")
+                cw.close()
+        return handle
+
+    async def main():
+        loop = asyncio.get_running_loop()
+        servers = [await asyncio.start_server(relay(port, targets), ADDRESS, port) for port, targets in ROUTES.items()]
+        await loop.create_datagram_endpoint(Dns, local_addr=("127.0.0.1", DNS_PORT))
+        if os.getuid() == 0:
+            nobody = pwd.getpwnam("nobody")
+            os.setgid(nobody.pw_gid)
+            os.setuid(nobody.pw_uid)
+        log(f"gateway on {ADDRESS} ports {sorted(ROUTES)}, DNS 127.0.0.1:{DNS_PORT} for {sorted(NAMES)}")
+        await asyncio.gather(*(s.serve_forever() for s in servers), asyncio.Event().wait())
+
+    asyncio.run(main())
+  '';
+
   # On/off switch for the whole corp stack. `up` flips the sentinel and launchd
   # starts VM + tunnel + PAC; `down` removes it and stops them.
   mortyCtl = pkgs.writeShellScriptBin "morty" ''
@@ -98,7 +223,7 @@ let
     case "''${1:-}" in
       up)
         mkdir -p "$(dirname "$flag")" && touch "$flag"
-        echo "morty enabled -- launchd bringing up VM + SOCKS :1080 + PAC"
+        echo "morty enabled -- launchd bringing up VM + SOCKS :1080 + PAC + gateway ${gatewayAddress}"
         ;;
       down)
         rm -f "$flag"
@@ -128,39 +253,38 @@ in
     mortyCtl
   ];
 
-  # nix-darwin no longer manages /etc/hosts, and Docker edits it too, so own
-  # only a marked block.
+  # One /etc/resolver file per forward-hosts name (the file name is the domain
+  # it answers for), marked so stale ones are found and removed.
   system.activationScripts.postActivation.text = lib.mkAfter ''
-    begin="# BEGIN corp-forward (nix-darwin)"
-    end="# END corp-forward (nix-darwin)"
-    tmp=$(mktemp)
-    sed "/^$begin\$/,/^$end\$/d" /etc/hosts > "$tmp"
-    hosts=$(${readForwardHosts} | cut -d: -f1 | sort -u | sed 's/^/127.0.0.1 /')
-    if [ -n "$hosts" ]; then
-      printf '%s\n%s\n%s\n' "$begin" "$hosts" "$end" >> "$tmp"
-    fi
-    if ! cmp -s "$tmp" /etc/hosts; then
-      echo "updating corp-forward block in /etc/hosts" >&2
+    # Removes the /etc/hosts pins the loopback forwards used before the gateway.
+    if grep -q '^# BEGIN corp-forward (nix-darwin)$' /etc/hosts; then
+      tmp=$(mktemp)
+      sed '/^# BEGIN corp-forward (nix-darwin)$/,/^# END corp-forward (nix-darwin)$/d' /etc/hosts > "$tmp"
       cat "$tmp" > /etc/hosts
-      dscacheutil -flushcache
-      killall -HUP mDNSResponder || true
+      rm -f "$tmp"
     fi
-    rm -f "$tmp"
+    mkdir -p /etc/resolver
+    for f in /etc/resolver/*; do
+      grep -qx '${resolverMarker}' "$f" 2>/dev/null && rm -f "$f"
+    done
+    for host in $(${readForwardHosts} | cut -d: -f1 | sort -u); do
+      printf '%s\nnameserver 127.0.0.1\nport ${gatewayDnsPort}\n' '${resolverMarker}' > "/etc/resolver/$host"
+    done
+    dscacheutil -flushcache
+    killall -HUP mDNSResponder || true
   '';
 
-  # Unprivileged processes can bind :443 only on 0.0.0.0 (LAN-exposed), so a
-  # root relay owns loopback :443 and drops to nobody after binding.
-  launchd.daemons.corp-https-forward.serviceConfig = {
+  launchd.daemons.corp-gateway.serviceConfig = {
     ProgramArguments = [
-      "${pkgs.socat}/bin/socat"
-      "TCP-LISTEN:443,bind=127.0.0.1,reuseaddr,fork,su=nobody"
-      "TCP:127.0.0.1:8443"
+      "/bin/sh"
+      "-c"
+      "/sbin/ifconfig lo0 alias ${gatewayAddress}/32; exec ${pkgs.python3}/bin/python3 ${corpGateway} ${forwardHosts} ${gatewayAddress} ${gatewayDnsPort}"
     ];
     RunAtLoad = false;
     KeepAlive = keepAliveWhileEnabled;
     ThrottleInterval = 10;
-    StandardOutPath = "/var/log/corp-https-forward.log";
-    StandardErrorPath = "/var/log/corp-https-forward.log";
+    StandardOutPath = "/var/log/corp-gateway.log";
+    StandardErrorPath = "/var/log/corp-gateway.log";
   };
 
   launchd.user.agents = {
