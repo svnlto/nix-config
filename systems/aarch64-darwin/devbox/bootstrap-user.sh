@@ -48,4 +48,5 @@ fi
 # moved aside rather than blocking activation.
 run nix --extra-experimental-features 'nix-command flakes' build \
   "$flake_dir#homeConfigurations.devbox.activationPackage" -o "$HOME/.cache/devbox-hm"
-run env HOME_MANAGER_BACKUP_EXT=pre-devbox "$HOME/.cache/devbox-hm/activate"
+# `container machine run` sets no USER, which activate requires.
+run env USER="$(id -un)" HOME_MANAGER_BACKUP_EXT=pre-devbox "$HOME/.cache/devbox-hm/activate"
