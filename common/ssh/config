@@ -18,6 +18,3 @@ Host *
   ServerAliveInterval 20
   ServerAliveCountMax 10
   TCPKeepAlive yes
-
-# Added by OrbStack: 'orb' SSH host for Linux machines
-Include ~/.orbstack/ssh/config

@@ -36,7 +36,6 @@ _:
       "signal"
 
       # Development & Terminal
-      "orbstack"
       "orchard"
       "ghostty"
       "claude" # desktop
