@@ -63,6 +63,7 @@ rec {
     gh-dash
     pipx
     k9s
+    awscli2
     home-manager
     htop
     fastfetch
