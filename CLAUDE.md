@@ -76,7 +76,9 @@ The current list is `freshTools` in that file.
 
 ## Package Management
 
-- **Shared packages**: `common/packages.nix` (`corePackages`, `devPackages`)
+- **Shared packages**: `common/packages.nix` — `corePackages` on every
+  host; `devPackages` (toolchains, infra CLIs) and the JDK on Linux
+  profiles only, since development happens in `devbox`, not on the Macs
 - **macOS-only**: `common/packages.nix` (`darwinSystemPackages`) —
   imported via `systems/aarch64-darwin/default.nix`
 - **macOS GUI apps**: `systems/aarch64-darwin/homebrew/`

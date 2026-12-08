@@ -45,15 +45,22 @@ rec {
     fzf
     curl
     wget
-    nodejs_26
-  ];
-
-  devPackages = with pkgs; [
     gh
-    gh-dash
     glab
     lazygit
     direnv
+    fd
+    jq
+    gnused
+    # Neovim: mason LSPs run on node, nil_ls uses the system nil, treesitter needs the CLI.
+    nodejs_26
+    nil
+    tree-sitter
+  ];
+
+  # Linux profiles only: development happens in devbox, not on the Macs.
+  devPackages = with pkgs; [
+    gh-dash
     pipx
     k9s
     home-manager
@@ -61,17 +68,12 @@ rec {
     fastfetch
     docker-compose
     shellcheck
-    fd
     unzip
     gcc
-    tree-sitter
-    gnused
     devbox
     copierWithExtensions
     spec-kit
-    jq
     yq-go
-    nil
     go
   ];
 
@@ -79,6 +81,4 @@ rec {
     git
     tree
   ];
-
-  allCommonPackages = corePackages ++ devPackages;
 }
