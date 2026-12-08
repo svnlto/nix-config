@@ -91,4 +91,15 @@ EOF
 chown root:wheel /Library/LaunchDaemons/org.cirruslabs.tart-guest-daemon.plist /Library/LaunchAgents/org.cirruslabs.tart-guest-agent.plist
 chmod 0644 /Library/LaunchDaemons/org.cirruslabs.tart-guest-daemon.plist /Library/LaunchAgents/org.cirruslabs.tart-guest-agent.plist
 
+# 6. 1Password (work account sign-in for ZCC SSO). The URL always serves the
+#    latest pkg, so pin the AgileBits signing team instead of a SHA.
+if [ ! -d /Applications/1Password.app ]; then
+  opd=$(mktemp -d)
+  curl -fsSL https://downloads.1password.com/mac/1Password.pkg -o "$opd/1Password.pkg"
+  pkgutil --check-signature "$opd/1Password.pkg" | grep -q '(2BUA8C4S2C)' \
+    || { echo "1Password pkg signature mismatch" >&2; exit 1; }
+  installer -pkg "$opd/1Password.pkg" -target / >&2
+  rm -rf "$opd"
+fi
+
 echo "bootstrap complete"
