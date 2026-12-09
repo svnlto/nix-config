@@ -173,6 +173,13 @@
             ./systems/aarch64-darwin/vm-host.nix
             # herdr itself is a rick-only brew (homebrew/personal.nix).
             { home-manager.sharedModules = [ ./common/herdr ]; }
+            # Jetify devbox CLI: the one dev tool rick keeps outside the devbox machine.
+            (
+              { pkgs, ... }:
+              {
+                environment.systemPackages = [ pkgs.devbox ];
+              }
+            )
           ];
         };
         "schwifty" = mkDarwinSystem {
