@@ -8,6 +8,7 @@ _:
       "pre-commit"
       "herdr"
       "container"
+      "mole"
     ];
 
     casks = [
