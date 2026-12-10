@@ -51,7 +51,8 @@ let
       sleep 2
     done
     [ -n "$ip" ] || { echo "morty not reachable after 60s" >&2; exit 1; }
-    exec /usr/bin/ssh -N -D 127.0.0.1:1080 \
+    # Compression off: the payload is TLS, so zlib only burns CPU and caps the hop near 300 Mbit/s.
+    exec /usr/bin/ssh -N -D 127.0.0.1:1080 -o Compression=no \
       -i "$HOME/.ssh/morty_operator" \
       -o IdentitiesOnly=yes -o HostKeyAlias=morty \
       -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.config/corp/morty_known_hosts" \
@@ -175,9 +176,12 @@ let
             while data := await r.read(65536):
                 w.write(data)
                 await w.drain()
+            # half-close: a full close here drops the reply or upload still in flight the other way
+            try:
+                w.write_eof()
+            except OSError:
+                w.close()
         except ConnectionError:
-            pass
-        finally:
             w.close()
 
     def relay(port, targets):
@@ -196,7 +200,11 @@ let
                 sr, sw = await socks_connect(host, port)
                 log(f"{peer} -> {host}:{port}")
                 sw.write(first)
-                await asyncio.gather(pipe(cr, sw), pipe(sr, cw))
+                try:
+                    await asyncio.gather(pipe(cr, sw), pipe(sr, cw))
+                finally:
+                    sw.close()
+                    cw.close()
             except (OSError, asyncio.IncompleteReadError, asyncio.TimeoutError, IndexError, struct.error) as e:
                 log(f"{peer} :{port} failed: {e}")
                 cw.close()
