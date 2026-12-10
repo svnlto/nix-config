@@ -102,4 +102,22 @@ if [ ! -d /Applications/1Password.app ]; then
   rm -rf "$opd"
 fi
 
+# 7. Screen saver off. The setting is keyed on the platform UUID, which
+#    `tart set --random-serial` changes, so re-apply it at every login. The
+#    video saver is software-decoded in a VM and pins host CPU.
+cat >/Library/LaunchAgents/local.morty.screensaver-off.plist <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>local.morty.screensaver-off</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/defaults</string><string>-currentHost</string><string>write</string>
+    <string>com.apple.screensaver</string><string>idleTime</string><string>-int</string><string>0</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+</dict></plist>
+EOF
+chown root:wheel /Library/LaunchAgents/local.morty.screensaver-off.plist
+chmod 0644 /Library/LaunchAgents/local.morty.screensaver-off.plist
+
 echo "bootstrap complete"
