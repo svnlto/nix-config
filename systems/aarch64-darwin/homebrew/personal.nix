@@ -27,6 +27,9 @@ _:
       "caskhub"
       "granola"
       "drawio"
+      "snapzy"
+      "airstats"
+      "dimble"
 
       # Communication & Collaboration
       "microsoft-teams"
@@ -56,6 +59,7 @@ _:
       "tailscale-app"
       "protonvpn"
       "winbox"
+      "orbstack"
     ];
   };
 }
