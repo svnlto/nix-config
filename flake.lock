@@ -37,6 +37,22 @@
         "type": "github"
       }
     },
+    "cc-splunk-agent-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796072981,
+        "narHash": "sha256-1kAvquzuS+RtMpX9G6Dxg1hGKnEYqhiBZtWD9p2K+hQ=",
+        "owner": "splunk",
+        "repo": "splunk-agent-skills",
+        "rev": "c262a72bca2b61d65c638ee886c74128c3ed6f1f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "splunk",
+        "repo": "splunk-agent-skills",
+        "type": "github"
+      }
+    },
     "cc-terraform-skill": {
       "flake": false,
       "locked": {
@@ -179,6 +195,7 @@
       "inputs": {
         "cc-elements-of-style": "cc-elements-of-style",
         "cc-herdr": "cc-herdr",
+        "cc-splunk-agent-skills": "cc-splunk-agent-skills",
         "cc-terraform-skill": "cc-terraform-skill",
         "herdr-plugin-jj-status": "herdr-plugin-jj-status",
         "herdr-plugin-jj-workspace": "herdr-plugin-jj-workspace",

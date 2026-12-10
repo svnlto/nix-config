@@ -34,6 +34,10 @@
       url = "github:obra/the-elements-of-style";
       flake = false;
     };
+    cc-splunk-agent-skills = {
+      url = "github:splunk/splunk-agent-skills";
+      flake = false;
+    };
 
     # Herdr plugin sources. flake=false: consumed by common/herdr/plugins.nix
     # and pinned in flake.lock like the skill inputs above.
