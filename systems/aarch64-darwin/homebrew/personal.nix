@@ -22,7 +22,6 @@ _:
 
       # Productivity
       "raycast"
-      "setapp"
       "obsidian"
       "marked-app"
       "caskhub"
