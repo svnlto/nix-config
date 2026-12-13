@@ -16,7 +16,7 @@ run() {
 if [ -d "$flake_dir/.git" ]; then
   run git -C "$flake_dir" fetch origin "$ref"
   run git -C "$flake_dir" checkout "$ref"
-  run git -C "$flake_dir" merge --ff-only FETCH_HEAD
+  run git -C "$flake_dir" merge --ff-only --autostash FETCH_HEAD
 else
   run git clone --branch "$ref" "$flake_url" "$flake_dir"
 fi
