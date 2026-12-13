@@ -69,6 +69,22 @@
         "type": "github"
       }
     },
+    "cc-tui-design": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795962513,
+        "narHash": "sha256-fTb8qx9yYFEEkc/zl5NaAxUv9waH9tgYr5AQC7TixvA=",
+        "owner": "gfargo",
+        "repo": "tui-design-skill",
+        "rev": "ada0c939f8f2db803784912866792d0526d9807e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gfargo",
+        "repo": "tui-design-skill",
+        "type": "github"
+      }
+    },
     "herdr-plugin-jj-status": {
       "flake": false,
       "locked": {
@@ -197,6 +213,7 @@
         "cc-herdr": "cc-herdr",
         "cc-splunk-agent-skills": "cc-splunk-agent-skills",
         "cc-terraform-skill": "cc-terraform-skill",
+        "cc-tui-design": "cc-tui-design",
         "herdr-plugin-jj-status": "herdr-plugin-jj-status",
         "herdr-plugin-jj-workspace": "herdr-plugin-jj-workspace",
         "herdr-plugin-muster": "herdr-plugin-muster",

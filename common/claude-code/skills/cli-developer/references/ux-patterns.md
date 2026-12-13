@@ -29,42 +29,8 @@ func StderrIsTerminal() bool {
 }
 ```
 
-### Progressive Enhancement
-
-Degrade gracefully when output is piped or redirected.
-
-```go
-package ui
-
-import (
-	"fmt"
-	"os"
-
-	"github.com/charmbracelet/lipgloss"
-)
-
-func PrintStyled(style lipgloss.Style, s string) {
-	if StdoutIsTerminal() {
-		fmt.Println(style.Render(s))
-	} else {
-		fmt.Println(s)
-	}
-}
-
-func PrintError(msg string) {
-	if StderrIsTerminal() {
-		fmt.Fprintln(
-			os.Stderr,
-			lipgloss.NewStyle().
-				Foreground(lipgloss.Color("196")).
-				Bold(true).
-				Render("error: "+msg),
-		)
-	} else {
-		fmt.Fprintf(os.Stderr, "error: %s\n", msg)
-	}
-}
-```
+Use these checks to decide whether to prompt or animate. For
+colour, let Lip Gloss decide (see `go-cli.md`, "Styled Output").
 
 ### Interactive vs Non-Interactive Mode
 
@@ -75,7 +41,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/charmbracelet/huh"
+	"charm.land/huh/v2"
 	"github.com/spf13/cobra"
 	"myctl/ui"
 )
@@ -160,44 +126,20 @@ func run(ctx context.Context) error {
 }
 ```
 
-### Bubbletea Signal Handling
+### Signals in a Bubble Tea Program
 
-Bubbletea handles Ctrl+C internally. For additional
-signals, wrap the program:
+Bubble Tea handles signals itself, so do not add a second handler
+around it.
 
-```go
-package main
+| Event | Result |
+|-------|--------|
+| Ctrl+C typed in the terminal | A `tea.KeyPressMsg`; `Update` must handle it |
+| SIGINT from outside | `Run` returns `tea.ErrInterrupted` |
+| SIGTERM | Quits normally, `Run` returns no error |
+| `tea.WithContext` cancelled | Error wraps `tea.ErrProgramKilled` and the context error |
 
-import (
-	"context"
-	"fmt"
-	"os"
-	"os/signal"
-	"syscall"
-
-	tea "github.com/charmbracelet/bubbletea"
-)
-
-func runTUI(ctx context.Context) error {
-	ctx, cancel := signal.NotifyContext(
-		ctx, syscall.SIGINT, syscall.SIGTERM,
-	)
-	defer cancel()
-
-	p := tea.NewProgram(
-		newModel(),
-		tea.WithContext(ctx),
-		tea.WithAltScreen(),
-	)
-
-	_, err := p.Run()
-	if err != nil && ctx.Err() != nil {
-		fmt.Fprintln(os.Stderr, "interrupted")
-		return nil
-	}
-	return err
-}
-```
+Return `tea.Interrupt` rather than `tea.Quit` when the user aborts,
+so the command can exit 130 instead of reporting success.
 
 ## 3. Shell Completions
 
@@ -285,163 +227,94 @@ func init() {
 
 ## 4. Progress Indicators
 
-### Spinner for Short Operations
+Draw on stderr so stdout stays clean. Ctrl+C cancels the work and
+waits for it to stop; a second Ctrl+C leaves at once.
 
 ```go
 package ui
 
 import (
+	"context"
 	"fmt"
 	"os"
-	"time"
 
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"golang.org/x/term"
 )
-
-type spinnerModel struct {
-	spinner spinner.Model
-	title   string
-	done    bool
-	err     error
-	work    func() error
-}
 
 type workDoneMsg struct{ err error }
 
+type spinnerModel struct {
+	spinner   spinner.Model
+	title     string
+	work      tea.Cmd
+	cancel    context.CancelFunc
+	cancelled bool
+	done      bool
+	err       error
+}
+
 func RunWithSpinner(
-	title string, work func() error,
+	ctx context.Context,
+	title string,
+	work func(context.Context) error,
 ) error {
-	if !StderrIsTerminal() {
+	if !term.IsTerminal(int(os.Stderr.Fd())) {
 		fmt.Fprintf(os.Stderr, "%s...\n", title)
-		return work()
+		return work(ctx)
 	}
 
-	s := spinner.New()
-	s.Spinner = spinner.Dot
-	s.Style = lipgloss.NewStyle().
-		Foreground(lipgloss.Color("205"))
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 
-	m := spinnerModel{
-		spinner: s,
+	final, err := tea.NewProgram(spinnerModel{
+		spinner: spinner.New(spinner.WithSpinner(spinner.Dot)),
 		title:   title,
-		work:    work,
-	}
-
-	p := tea.NewProgram(m, tea.WithOutput(os.Stderr))
-	result, err := p.Run()
+		cancel:  cancel,
+		work:    func() tea.Msg { return workDoneMsg{work(ctx)} },
+	}, tea.WithOutput(os.Stderr)).Run()
 	if err != nil {
 		return err
 	}
-	if final, ok := result.(spinnerModel); ok {
-		return final.err
-	}
-	return nil
+	return final.(spinnerModel).err
 }
 
 func (m spinnerModel) Init() tea.Cmd {
-	return tea.Batch(
-		m.spinner.Tick,
-		func() tea.Msg {
-			return workDoneMsg{err: m.work()}
-		},
-	)
+	return tea.Batch(m.spinner.Tick, m.work)
 }
 
-func (m spinnerModel) Update(
-	msg tea.Msg,
-) (tea.Model, tea.Cmd) {
+func (m spinnerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case workDoneMsg:
-		m.done = true
-		m.err = msg.err
+		m.done, m.err = true, msg.err
 		return m, tea.Quit
-	case tea.KeyMsg:
-		if msg.String() == "ctrl+c" {
-			return m, tea.Quit
+	case tea.KeyPressMsg:
+		if msg.String() != "ctrl+c" {
+			return m, nil
 		}
+		if m.cancelled {
+			return m, tea.Interrupt
+		}
+		m.cancelled, m.title = true, "Cancelling"
+		m.cancel()
+		return m, nil
 	}
 	var cmd tea.Cmd
 	m.spinner, cmd = m.spinner.Update(msg)
 	return m, cmd
 }
 
-func (m spinnerModel) View() string {
+func (m spinnerModel) View() tea.View {
 	if m.done {
-		return ""
+		return tea.NewView("")
 	}
-	return m.spinner.View() + " " + m.title + "...\n"
+	return tea.NewView(m.spinner.View() + " " + m.title + "...")
 }
 ```
 
-### Progress Bar for Long Operations
-
-```go
-package ui
-
-import (
-	"fmt"
-	"os"
-
-	"github.com/charmbracelet/bubbles/progress"
-	tea "github.com/charmbracelet/bubbletea"
-)
-
-type progressModel struct {
-	progress progress.Model
-	percent  float64
-	title    string
-}
-
-type progressMsg float64
-type progressDoneMsg struct{}
-
-func newProgressModel(title string) progressModel {
-	p := progress.New(
-		progress.WithDefaultGradient(),
-		progress.WithWidth(40),
-	)
-	return progressModel{
-		progress: p,
-		title:    title,
-	}
-}
-
-func (m progressModel) Init() tea.Cmd { return nil }
-
-func (m progressModel) Update(
-	msg tea.Msg,
-) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
-	case progressMsg:
-		m.percent = float64(msg)
-		if m.percent >= 1.0 {
-			return m, tea.Quit
-		}
-		return m, nil
-	case tea.KeyMsg:
-		if msg.String() == "ctrl+c" {
-			return m, tea.Quit
-		}
-	case tea.WindowSizeMsg:
-		m.progress.Width = msg.Width - 10
-		if m.progress.Width > 60 {
-			m.progress.Width = 60
-		}
-		return m, nil
-	}
-	return m, nil
-}
-
-func (m progressModel) View() string {
-	return fmt.Sprintf(
-		"\n  %s\n\n  %s\n",
-		m.title,
-		m.progress.ViewAs(m.percent),
-	)
-}
-```
+When the total is known, use `charm.land/bubbles/v2/progress` with
+the same structure.
 
 ## 5. Piped Input
 
@@ -520,48 +393,19 @@ func StreamLines(lines <-chan string) {
 }
 ```
 
-## 6. Environment Variables
+## 6. Colour Environment Variables
 
-### NO_COLOR and TERM
+Lip Gloss printing already honours these. Handle them yourself only
+for colour written another way.
 
-Respect the `NO_COLOR` convention
-(<https://no-color.org/>):
+| Variable | Effect |
+|----------|--------|
+| `NO_COLOR` | Disables colour; wins over `CLICOLOR_FORCE` |
+| `CLICOLOR_FORCE` | Keeps colour when piped, for example in CI |
+| `TERM=dumb` | No styling |
 
-```go
-package ui
-
-import "os"
-
-func ColorsEnabled() bool {
-	if _, ok := os.LookupEnv("NO_COLOR"); ok {
-		return false
-	}
-	if os.Getenv("TERM") == "dumb" {
-		return false
-	}
-	return StdoutIsTerminal()
-}
-```
-
-### Force Color (CI Environments)
-
-```go
-package ui
-
-import "os"
-
-func ColorsForced() bool {
-	v := os.Getenv("CLICOLOR_FORCE")
-	return v != "" && v != "0"
-}
-
-func ShouldColor() bool {
-	if ColorsForced() {
-		return true
-	}
-	return ColorsEnabled()
-}
-```
+The library reads these as booleans, so `NO_COLOR=1` works and
+`NO_COLOR=yes` does not.
 
 ## 7. Help Text
 
@@ -643,43 +487,34 @@ func TestListCommand(t *testing.T) {
 }
 ```
 
-### Test Interactive TUI
+### Test Interactive Models
+
+Send messages to `Update` and check the resulting state. No
+terminal needed.
 
 ```go
-package tui_test
+package ui
 
 import (
+	"context"
 	"testing"
-	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"myctl/internal/tui"
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
 )
 
-func TestModelInit(t *testing.T) {
-	m := tui.NewModel()
-	cmd := m.Init()
-	if cmd == nil {
-		t.Error("expected init command")
+func TestCtrlCCancelsWork(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	m := spinnerModel{spinner: spinner.New(), cancel: cancel}
+
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
+
+	if ctx.Err() == nil {
+		t.Error("ctrl+c did not cancel the work context")
 	}
-}
-
-func TestModelUpdate(t *testing.T) {
-	m := tui.NewModel()
-
-	// Simulate key press.
-	updated, cmd := m.Update(tea.KeyMsg{
-		Type: tea.KeyDown,
-	})
-
-	model := updated.(tui.Model)
-	if model.Cursor() != 1 {
-		t.Errorf(
-			"expected cursor at 1, got %d",
-			model.Cursor(),
-		)
+	if !next.(spinnerModel).cancelled {
+		t.Error("model does not show cancellation")
 	}
-	_ = cmd
 }
 ```
 
@@ -689,6 +524,7 @@ func TestModelUpdate(t *testing.T) {
 package output_test
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"testing"

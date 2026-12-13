@@ -1,7 +1,6 @@
 # Go CLI Reference
 
-Comprehensive patterns for building Go CLIs with Cobra
-and the Charmbracelet ecosystem.
+Patterns for building Go CLIs with Cobra and Charm v2.
 
 ## 1. Cobra Command Structure
 
@@ -158,294 +157,16 @@ func init() {
 }
 ```
 
-## 2. Bubbletea Patterns
+## 2. Huh Prompts
 
-### Model with Loading State
-
-```go
-package tui
-
-import (
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-)
-
-type state int
-
-const (
-	stateLoading state = iota
-	stateReady
-	stateError
-)
-
-type model struct {
-	state   state
-	spinner spinner.Model
-	items   []string
-	err     error
-}
-
-type itemsLoadedMsg struct{ items []string }
-type errMsg struct{ err error }
-
-func newModel() model {
-	s := spinner.New()
-	s.Spinner = spinner.Dot
-	s.Style = lipgloss.NewStyle().
-		Foreground(lipgloss.Color("205"))
-	return model{state: stateLoading, spinner: s}
-}
-
-func (m model) Init() tea.Cmd {
-	return tea.Batch(m.spinner.Tick, loadItems)
-}
-
-func loadItems() tea.Msg {
-	// Replace with actual data fetching.
-	items := []string{"item-1", "item-2", "item-3"}
-	return itemsLoadedMsg{items: items}
-}
-
-func (m model) Update(
-	msg tea.Msg,
-) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		if msg.String() == "ctrl+c" || msg.String() == "q" {
-			return m, tea.Quit
-		}
-	case itemsLoadedMsg:
-		m.state = stateReady
-		m.items = msg.items
-		return m, nil
-	case errMsg:
-		m.state = stateError
-		m.err = msg.err
-		return m, nil
-	}
-
-	if m.state == stateLoading {
-		var cmd tea.Cmd
-		m.spinner, cmd = m.spinner.Update(msg)
-		return m, cmd
-	}
-	return m, nil
-}
-
-func (m model) View() string {
-	switch m.state {
-	case stateLoading:
-		return m.spinner.View() + " Loading..."
-	case stateError:
-		return "Error: " + m.err.Error()
-	default:
-		s := "Items:\n"
-		for _, item := range m.items {
-			s += "  - " + item + "\n"
-		}
-		return s
-	}
-}
-```
-
-### Table Display with Bubbles
+Use Huh for questions with a bounded answer. Prompt only when
+stdin is a terminal, and accept every answer as a flag too.
+Cancelling returns `huh.ErrUserAborted`: exit without acting.
 
 ```go
-package tui
+package ui
 
-import (
-	"github.com/charmbracelet/bubbles/table"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-)
-
-func newTable(rows []table.Row) table.Model {
-	columns := []table.Column{
-		{Title: "Name", Width: 20},
-		{Title: "Status", Width: 12},
-		{Title: "Age", Width: 10},
-	}
-
-	t := table.New(
-		table.WithColumns(columns),
-		table.WithRows(rows),
-		table.WithFocused(true),
-		table.WithHeight(10),
-	)
-
-	s := table.DefaultStyles()
-	s.Header = s.Header.
-		BorderStyle(lipgloss.NormalBorder()).
-		BorderForeground(lipgloss.Color("240")).
-		BorderBottom(true).
-		Bold(true)
-	s.Selected = s.Selected.
-		Foreground(lipgloss.Color("229")).
-		Background(lipgloss.Color("57")).
-		Bold(false)
-	t.SetStyles(s)
-
-	return t
-}
-
-type tableModel struct {
-	table table.Model
-}
-
-func (m tableModel) Init() tea.Cmd { return nil }
-
-func (m tableModel) Update(
-	msg tea.Msg,
-) (tea.Model, tea.Cmd) {
-	var cmd tea.Cmd
-	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		switch msg.String() {
-		case "q", "ctrl+c":
-			return m, tea.Quit
-		case "enter":
-			row := m.table.SelectedRow()
-			_ = row // Handle selection.
-			return m, tea.Quit
-		}
-	}
-	m.table, cmd = m.table.Update(msg)
-	return m, cmd
-}
-
-func (m tableModel) View() string {
-	return m.table.View() + "\n"
-}
-```
-
-### Text Input with Bubbles
-
-```go
-package tui
-
-import (
-	"fmt"
-
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-)
-
-type inputModel struct {
-	input textinput.Model
-	done  bool
-}
-
-func newInputModel(placeholder string) inputModel {
-	ti := textinput.New()
-	ti.Placeholder = placeholder
-	ti.Focus()
-	ti.CharLimit = 256
-	ti.Width = 40
-	return inputModel{input: ti}
-}
-
-func (m inputModel) Init() tea.Cmd {
-	return textinput.Blink
-}
-
-func (m inputModel) Update(
-	msg tea.Msg,
-) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		switch msg.String() {
-		case "ctrl+c":
-			return m, tea.Quit
-		case "enter":
-			m.done = true
-			return m, tea.Quit
-		}
-	}
-	var cmd tea.Cmd
-	m.input, cmd = m.input.Update(msg)
-	return m, cmd
-}
-
-func (m inputModel) View() string {
-	if m.done {
-		return fmt.Sprintf("Input: %s\n", m.input.Value())
-	}
-	return fmt.Sprintf("Enter value:\n\n%s\n", m.input.View())
-}
-```
-
-## 3. Huh Forms
-
-### Multi-Field Form
-
-```go
-package tui
-
-import (
-	"fmt"
-
-	"github.com/charmbracelet/huh"
-)
-
-type DeployConfig struct {
-	Environment string
-	Replicas    int
-	DryRun      bool
-	Confirm     bool
-}
-
-func RunDeployForm() (*DeployConfig, error) {
-	cfg := &DeployConfig{}
-
-	form := huh.NewForm(
-		huh.NewGroup(
-			huh.NewSelect[string]().
-				Title("Environment").
-				Options(
-					huh.NewOption("Development", "dev"),
-					huh.NewOption("Staging", "staging"),
-					huh.NewOption("Production", "prod"),
-				).
-				Value(&cfg.Environment),
-
-			huh.NewInput().
-				Title("Replicas").
-				Placeholder("3").
-				Validate(func(s string) error {
-					if s == "" {
-						return fmt.Errorf("required")
-					}
-					return nil
-				}),
-
-			huh.NewConfirm().
-				Title("Dry run?").
-				Value(&cfg.DryRun),
-		),
-		huh.NewGroup(
-			huh.NewConfirm().
-				Title("Deploy now?").
-				Affirmative("Yes").
-				Negative("No").
-				Value(&cfg.Confirm),
-		),
-	)
-
-	err := form.Run()
-	if err != nil {
-		return nil, err
-	}
-	return cfg, nil
-}
-```
-
-### Inline Confirmation
-
-```go
-package tui
-
-import "github.com/charmbracelet/huh"
+import "charm.land/huh/v2"
 
 func Confirm(prompt string) (bool, error) {
 	var confirmed bool
@@ -457,47 +178,62 @@ func Confirm(prompt string) (bool, error) {
 		Run()
 	return confirmed, err
 }
+
+type DeployConfig struct {
+	Environment string
+	Replicas    string
+}
+
+func RunDeployForm() (DeployConfig, error) {
+	cfg := DeployConfig{Replicas: "3"}
+	err := huh.NewForm(huh.NewGroup(
+		huh.NewSelect[string]().
+			Title("Environment").
+			Options(huh.NewOptions("dev", "staging", "prod")...).
+			Value(&cfg.Environment),
+		huh.NewInput().
+			Title("Replicas").
+			Validate(huh.ValidateNotEmpty()).
+			Value(&cfg.Replicas),
+	)).Run()
+	return cfg, err
+}
 ```
 
-## 4. Lipgloss Styling
+## 3. Styled Output
 
-### Theme Constants
+Lip Gloss v2 styles are pure: `Render` always emits colour codes.
+`lipgloss.Println` and `lipgloss.Fprintln` adapt them to the
+output. They strip colour when piped and honour `NO_COLOR`,
+`CLICOLOR_FORCE` and `TERM=dumb`.
 
 ```go
 package ui
 
-import "github.com/charmbracelet/lipgloss"
+import (
+	"os"
+
+	"charm.land/lipgloss/v2"
+)
 
 var (
-	Primary   = lipgloss.Color("205")
-	Secondary = lipgloss.Color("62")
-	Muted     = lipgloss.Color("240")
-	Success   = lipgloss.Color("78")
-	Warning   = lipgloss.Color("214")
-	Error     = lipgloss.Color("196")
-
-	TitleStyle = lipgloss.NewStyle().
-			Bold(true).
-			Foreground(Primary)
-
-	SubtitleStyle = lipgloss.NewStyle().
-			Foreground(Muted)
-
-	ErrorStyle = lipgloss.NewStyle().
-			Foreground(Error).
-			Bold(true)
-
-	SuccessStyle = lipgloss.NewStyle().
-			Foreground(Success)
-
-	BoxStyle = lipgloss.NewStyle().
-			Border(lipgloss.RoundedBorder()).
-			BorderForeground(Secondary).
-			Padding(1, 2)
+	TitleStyle   = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("205"))
+	ErrorStyle   = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("196"))
+	SuccessStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("78"))
 )
+
+func PrintTitle(s string) {
+	lipgloss.Println(TitleStyle.Render(s))
+}
+
+func PrintError(msg string) {
+	lipgloss.Fprintln(os.Stderr, ErrorStyle.Render("error: "+msg))
+}
 ```
 
-### Conditional Styling (TTY-aware)
+## 4. Markdown with Glamour
+
+Glamour v2 no longer detects the background, so pick the style.
 
 ```go
 package ui
@@ -505,58 +241,44 @@ package ui
 import (
 	"os"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/glamour/v2"
+	"charm.land/lipgloss/v2"
 	"golang.org/x/term"
 )
 
-func IsTerminal() bool {
-	return term.IsTerminal(int(os.Stdout.Fd()))
-}
-
-func Render(style lipgloss.Style, s string) string {
-	if !IsTerminal() {
-		return s
+func PrintMarkdown(md string) error {
+	fd := int(os.Stdout.Fd())
+	if !term.IsTerminal(fd) {
+		_, err := os.Stdout.WriteString(md)
+		return err
 	}
-	return style.Render(s)
-}
-```
 
-## 5. Glamour Markdown Rendering
-
-### Render Help as Markdown
-
-```go
-package ui
-
-import (
-	"os"
-
-	"github.com/charmbracelet/glamour"
-	"golang.org/x/term"
-)
-
-func RenderMarkdown(md string) (string, error) {
-	width := 80
-	if term.IsTerminal(int(os.Stdout.Fd())) {
-		if w, _, err := term.GetSize(
-			int(os.Stdout.Fd()),
-		); err == nil && w > 0 {
-			width = w
-		}
+	width, _, err := term.GetSize(fd)
+	if err != nil || width <= 0 {
+		width = 80
+	}
+	style := "light"
+	if lipgloss.HasDarkBackground(os.Stdin, os.Stdout) {
+		style = "dark"
 	}
 
 	r, err := glamour.NewTermRenderer(
-		glamour.WithAutoStyle(),
+		glamour.WithStandardStyle(style),
 		glamour.WithWordWrap(width),
 	)
 	if err != nil {
-		return "", err
+		return err
 	}
-	return r.Render(md)
+	out, err := r.Render(md)
+	if err != nil {
+		return err
+	}
+	_, err = lipgloss.Print(out)
+	return err
 }
 ```
 
-## 6. Version and Build Info
+## 5. Version and Build Info
 
 ### Embed at Build Time
 

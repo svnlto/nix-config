@@ -1,25 +1,23 @@
 ---
 name: cli-developer
 description: >-
-  Go CLI development with Cobra command hierarchy, Bubbletea
-  interactive TUI, Lipgloss terminal styling, Charmbracelet
-  ecosystem (Bubbles, Huh forms, Glamour markdown rendering),
-  and shell completions. Use when building CLI tools, adding
-  subcommands, creating interactive TUI, styling terminal
-  output, or implementing shell completions.
+  Go CLI development with Cobra: command hierarchies, flags, config, output
+  formats, error handling and exit codes, shell completions, and Charm v2 for
+  prompts and styled output (Huh, Lip Gloss, Glamour, spinners). Use when
+  building or extending a Go CLI, adding subcommands such as doctor, setup or
+  update, prompting for input, or fixing missing colours or piped output. Use
+  for Go code that combines Cobra with a Bubble Tea UI. NOT for designing or
+  reviewing how a terminal interface looks and behaves (layout, panels,
+  keybindings, focus, colour scheme, rendering glitches): that is `tui-design`.
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
-  version: "2.0.0"
+  version: "3.0.0"
   domain: devops
-  triggers: >-
-    CLI, command-line, cobra, bubbletea, lipgloss,
-    charmbracelet, huh, glamour, terminal, TUI,
-    shell completions
   role: specialist
   scope: implementation
   output-format: code
-  related-skills: architecture-designer
+  related-skills: tui-design, architecture-designer
 ---
 
 # CLI Developer
@@ -32,9 +30,9 @@ metadata:
 2. **Design** — Plan command hierarchy, flag inheritance,
    and interaction patterns (interactive prompts vs
    non-interactive flags)
-3. **Implement** — Build with Cobra for commands and
-   Charmbracelet (Bubbletea, Bubbles, Huh, Lipgloss,
-   Glamour) for interactive TUI and styled output
+3. **Implement** — Build with Cobra for commands and Charm v2
+   for prompts and styled output. For anything with layout,
+   focus or keybindings, load the `tui-design` skill first
 4. **Polish** — Add shell completions, error handling,
    help text, and TTY detection for graceful degradation
 5. **Test** — Verify cross-platform (Windows, macOS,
@@ -98,106 +96,30 @@ func main() {
 }
 ```
 
-### Bubbletea Interactive List Selector
+## Charm v2
 
-```go
-package main
+Check `go.mod` first and match the major version in use. New code
+uses v2; v1 and v2 packages do not mix in one program.
 
-import (
-	"fmt"
-	"os"
+| Library | Import |
+|---------|--------|
+| Bubble Tea | `tea "charm.land/bubbletea/v2"` |
+| Bubbles | `charm.land/bubbles/v2/<component>` |
+| Lip Gloss | `charm.land/lipgloss/v2` |
+| Huh | `charm.land/huh/v2` |
+| Glamour | `charm.land/glamour/v2` |
 
-	tea "github.com/charmbracelet/bubbletea"
-)
+v1 habits that break in v2:
 
-type model struct {
-	choices  []string
-	cursor   int
-	selected int
-}
+- `View()` returns `tea.View`, built with `tea.NewView(s)`
+- Key presses arrive as `tea.KeyPressMsg`; `tea.KeyMsg` also
+  matches releases
+- `tea.WithAltScreen()` is gone: set `v.AltScreen = true` on
+  the view
+- Component sizes are set with methods (`SetWidth`), not fields
 
-func initialModel() model {
-	return model{
-		choices:  []string{"Deploy", "Rollback", "Status"},
-		selected: -1,
-	}
-}
-
-func (m model) Init() tea.Cmd { return nil }
-
-func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		switch msg.String() {
-		case "ctrl+c", "q":
-			return m, tea.Quit
-		case "up", "k":
-			if m.cursor > 0 {
-				m.cursor--
-			}
-		case "down", "j":
-			if m.cursor < len(m.choices)-1 {
-				m.cursor++
-			}
-		case "enter":
-			m.selected = m.cursor
-			return m, tea.Quit
-		}
-	}
-	return m, nil
-}
-
-func (m model) View() string {
-	s := "Pick an action:\n\n"
-	for i, choice := range m.choices {
-		cursor := "  "
-		if m.cursor == i {
-			cursor = "> "
-		}
-		s += cursor + choice + "\n"
-	}
-	s += "\nPress q to quit.\n"
-	return s
-}
-
-func main() {
-	p := tea.NewProgram(initialModel())
-	finalModel, err := p.Run()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
-	}
-	m := finalModel.(model)
-	if m.selected >= 0 {
-		fmt.Println("Selected:", m.choices[m.selected])
-	}
-}
-```
-
-### Lipgloss Styled Output
-
-```go
-package main
-
-import (
-	"fmt"
-
-	"github.com/charmbracelet/lipgloss"
-)
-
-func main() {
-	banner := lipgloss.NewStyle().
-		Bold(true).
-		Foreground(lipgloss.Color("205")).
-		Background(lipgloss.Color("235")).
-		Padding(1, 3).
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(lipgloss.Color("62")).
-		Render("myctl v1.0.0 — ready")
-
-	fmt.Println(banner)
-}
-```
+The `tui-design` skill's Go reference covers the Bubble Tea and
+Bubbles API in depth.
 
 ## Reference Guide
 
@@ -205,9 +127,10 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
-| Go CLI | `references/go-cli.md` | Cobra, Bubbletea, Charmbracelet |
+| Go CLI | `references/go-cli.md` | Cobra, Viper, Huh prompts, styled output, Markdown, version info |
 | Design Patterns | `references/design-patterns.md` | Command hierarchy, config, output format |
-| UX Patterns | `references/ux-patterns.md` | TTY detection, signals, completions |
+| UX Patterns | `references/ux-patterns.md` | TTY detection, signals, completions, spinners, testing |
+| Interactive State | `references/interactive-state.md` | Async results, cancelling writes, showing untrusted text |
 
 ## Constraints
 
@@ -219,15 +142,18 @@ Load detailed guidance based on context:
 - Validate input early with `cobra.ExactArgs` / `cobra.NoArgs`
 - Support both interactive and non-interactive modes
 - Test cross-platform (Windows, macOS, Linux)
-- Use Charmbracelet ecosystem for interactive TUI
+- Print styled text through `lipgloss.Println` or
+  `lipgloss.Fprintln`, which adapt colour to the output
 - Log diagnostics to stderr, not stdout
 
 ### MUST NOT DO
 
-- Apply colors when output is not a terminal
-  (TTY detection required)
+- Send styled strings through `fmt.Println`: v2 styles always
+  contain colour codes, even when piped
 - Hardcode paths — use `os.UserConfigDir()` and XDG
-- Block the Bubbletea update loop on network or file I/O —
+- Block the Bubble Tea update loop on network or file I/O —
   run it in a `tea.Cmd` instead
+- Print file names, logs or API text to a terminal without
+  stripping control characters
 - Skip shell completions
 - Mix stdout data with stderr diagnostics

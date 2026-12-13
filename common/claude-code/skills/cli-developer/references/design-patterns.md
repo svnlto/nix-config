@@ -459,8 +459,8 @@ myctl/
     cluster_list.go   # cluster list subcommand
   internal/
     client/           # API client
-    tui/              # Bubbletea models
-    ui/               # Lipgloss styles, output helpers
+    tui/              # Bubble Tea models
+    ui/               # Lip Gloss styles, output helpers
   output/
     printer.go        # Multi-format output
   cli/

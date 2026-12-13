@@ -34,6 +34,10 @@
       url = "github:obra/the-elements-of-style";
       flake = false;
     };
+    cc-tui-design = {
+      url = "github:gfargo/tui-design-skill";
+      flake = false;
+    };
     cc-splunk-agent-skills = {
       url = "github:splunk/splunk-agent-skills";
       flake = false;

@@ -96,3 +96,11 @@ Write the postmortem for yesterday's checkout outage from these notes	blameless-
 Review my RCA write-up for blameful language	blameless-postmortem
 Write a short Axios-style update on the runner migration for engineering managers	brevity-briefing
 Turn these notes into a skimmable stakeholder update I can post in chat	brevity-briefing
+# --- cli-developer (Go CLI code) vs tui-design (terminal interface design and review) ---
+Add a doctor subcommand to our Go CLI that checks installed tools	cli-developer
+The doctor command in our Go CLI doesn't render colours at all	cli-developer
+Use Huh for the setup prompts in our Go CLI	cli-developer
+The list items in our terminal setup wizard have indentation and rendering issues	tui-design
+Spec out a design system for our first-run wizard and CLI using Charm components	tui-design
+Our TUI feels cluttered and breaks in a narrow tmux split, review it	tui-design
+Design a lazygit-style split view for browsing pipelines	tui-design
