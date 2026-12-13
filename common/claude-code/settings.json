@@ -138,6 +138,7 @@
   "skipWebFetchPreflight": true,
   "alwaysThinkingEnabled": true,
   "effortLevel": "medium",
+  "bashOutputMaxChars": 8000,
   "modelSettings": {
     "claude-opus-5-5": {
       "autoCompactWindow": "auto"
