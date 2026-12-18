@@ -92,11 +92,12 @@ let
   # gatewayAddress, egressing through the SOCKS tunnel. Runs as root to bind
   # privileged ports on the alias, then drops to nobody.
   corpGateway = pkgs.writeText "corp-gateway.py" ''
-    import asyncio, os, pwd, socket, struct, sys
+    import asyncio, logging, os, pwd, socket, struct, sys, time
     from collections import defaultdict
 
     HOSTS_FILE, ADDRESS, DNS_PORT = sys.argv[1], sys.argv[2], int(sys.argv[3])
     SOCKS = ("127.0.0.1", 1080)
+    CONNECT_TIMEOUT = 30
 
     def load(path):
         routes = defaultdict(set)
@@ -114,8 +115,9 @@ let
     def covered(name, names):
         return any(name == n or name.endswith("." + n) for n in names)
 
-    def log(msg):
-        print(msg, flush=True)
+    # Root logger, so asyncio's own errors (failed accepts) get a timestamp too.
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", stream=sys.stdout)
+    log = logging.info
 
     def dns_answer(q):
         p, labels = 12, []
@@ -159,16 +161,20 @@ let
 
     async def socks_connect(host, port):
         r, w = await asyncio.open_connection(*SOCKS)
-        w.write(b"\x05\x01\x00")
-        await r.readexactly(2)
-        name = host.encode()
-        w.write(b"\x05\x01\x00\x03" + bytes([len(name)]) + name + struct.pack(">H", port))
-        reply = await r.readexactly(4)
-        if reply[1] != 0:
+        try:
+            w.write(b"\x05\x01\x00")
+            await r.readexactly(2)
+            name = host.encode()
+            w.write(b"\x05\x01\x00\x03" + bytes([len(name)]) + name + struct.pack(">H", port))
+            reply = await r.readexactly(4)
+            if reply[1] != 0:
+                raise ConnectionError(f"SOCKS refused {host}:{port} (code {reply[1]})")
+            size = {1: 4, 4: 16}.get(reply[3]) or (await r.readexactly(1))[0]
+            await r.readexactly(size + 2)
+        # BaseException: the connect timeout cancels this coroutine, and the socket must not outlive it
+        except BaseException:
             w.close()
-            raise ConnectionError(f"SOCKS refused {host}:{port} (code {reply[1]})")
-        size = {1: 4, 4: 16}.get(reply[3]) or (await r.readexactly(1))[0]
-        await r.readexactly(size + 2)
+            raise
         return r, w
 
     async def pipe(r, w):
@@ -197,8 +203,12 @@ let
                     host = sni(first)
                     if not host or not covered(host, targets):
                         raise ConnectionError(f"no route for SNI {host!r} on :{port}")
-                sr, sw = await socks_connect(host, port)
-                log(f"{peer} -> {host}:{port}")
+                start = time.monotonic()
+                try:
+                    sr, sw = await asyncio.wait_for(socks_connect(host, port), CONNECT_TIMEOUT)
+                except asyncio.TimeoutError:
+                    raise ConnectionError(f"SOCKS connect to {host}:{port} timed out after {CONNECT_TIMEOUT}s") from None
+                log(f"{peer} -> {host}:{port} in {time.monotonic() - start:.1f}s")
                 sw.write(first)
                 try:
                     await asyncio.gather(pipe(cr, sw), pipe(sr, cw))
