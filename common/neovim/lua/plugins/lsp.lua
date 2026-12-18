@@ -9,6 +9,8 @@ return {
 			servers = {
 				-- Mason's cargo build links Nix-store libs that GC deletes; use the nixpkgs nil instead
 				nil_ls = { mason = false },
+				-- .NET aborts at start-up without libicu; invariant mode skips the lookup
+				marksman = { cmd_env = { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1" } },
 				-- YAML Language Server - exclude helm values files (handled by helm_ls)
 				yamlls = {
 					filetypes = { "yaml", "yaml.docker-compose", "yaml.gitlab" },
