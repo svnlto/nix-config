@@ -141,7 +141,7 @@
   "bashOutputMaxChars": 8000,
   "modelSettings": {
     "claude-opus-5-5": {
-      "autoCompactWindow": "auto"
+      "autoCompactWindow": 500000
     }
   },
   "tui": "fullscreen",
