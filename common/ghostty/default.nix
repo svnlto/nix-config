@@ -5,9 +5,40 @@ let
 in
 {
   # GUI terminal — skip on Linux containers/servers
+  # Theme files may set any option; opacity lives here so light mode stays solid.
+  home.file.".config/ghostty/themes/Catppuccin Mocha Glass" =
+    lib.mkIf (!pkgs.stdenv.hostPlatform.isLinux)
+      {
+        text = ''
+          palette = 0=#45475a
+          palette = 1=#f38ba8
+          palette = 2=#a6e3a1
+          palette = 3=#f9e2af
+          palette = 4=#89b4fa
+          palette = 5=#f5c2e7
+          palette = 6=#94e2d5
+          palette = 7=#bac2de
+          palette = 8=#585b70
+          palette = 9=#f7aec2
+          palette = 10=#c2ecbf
+          palette = 11=#fcd682
+          palette = 12=#aeccfc
+          palette = 13=#f398da
+          palette = 14=#b1eae1
+          palette = 15=#a6adc8
+          background = #1e1e2e
+          foreground = #cdd6f4
+          cursor-color = #f5e0dc
+          cursor-text = #1e1e2e
+          selection-background = #f5e0dc
+          selection-foreground = #1e1e2e
+          background-opacity = 0.85
+        '';
+      };
+
   home.file.".config/ghostty/config" = lib.mkIf (!pkgs.stdenv.hostPlatform.isLinux) {
     text = ''
-      theme = Catppuccin Mocha
+      theme = light:Catppuccin Latte,dark:Catppuccin Mocha Glass
 
       font-family = "Hack Nerd Font Mono"
       font-size = 12
@@ -15,12 +46,11 @@ in
       adjust-cell-height = 7
       adjust-cell-width = -1
 
-      window-theme = dark
+      window-theme = system
       window-padding-y = 0
       macos-window-buttons = hidden
       macos-titlebar-proxy-icon = hidden
       title = " "
-      background-opacity = 0.85
 
       cursor-style-blink = true
       cursor-color = "#ff00ff"

@@ -5,7 +5,7 @@ k9s:
     logoless: true
     crumbsless: true
     splashless: true
-    skin: catppuccin-mocha
+    skin: terminal
   skipLatestRevCheck: true
   disablePodCounting: false
   logger:

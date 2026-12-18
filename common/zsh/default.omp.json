@@ -1,17 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
-  "palette": {
-    "blue": "#89B4FA",
-    "closer": "p:os",
-    "lavender": "#B4BEFE",
-    "orange": "#FAB387",
-    "os": "#9399B2",
-    "pink": "#F5C2E7",
-    "purple": "#CBA6F7"
-  },
   "transient_prompt": {
     "template": "{{ .UserName }}@{{ .HostName }} > ",
-    "foreground": "p:blue",
+    "foreground": "blue",
     "background": "transparent"
   },
   "console_title_template": "{{ .Shell }} in {{ .Folder }}",
@@ -22,7 +13,7 @@
       "segments": [
         {
           "template": "{{ .UserName }}@{{ .HostName }} ",
-          "foreground": "p:blue",
+          "foreground": "blue",
           "type": "session",
           "style": "plain"
         },
@@ -34,7 +25,7 @@
             "mixed_threshold": 4,
             "style": "agnoster_short"
           },
-          "foreground": "p:pink",
+          "foreground": "magenta",
           "type": "path",
           "style": "plain"
         },
@@ -52,19 +43,18 @@
             "tag_icon": "\uf412 "
           },
           "template": "{{ .UpstreamIcon }}{{ .HEAD }}{{if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if gt .StashCount 0 }} \uf0c7 {{ .StashCount }}{{ end }}",
-          "foreground": "p:lavender",
+          "foreground": "lightBlue",
           "type": "git",
           "style": "plain",
-          "background_templates": [
-            "{{ if or (.Working.Changed) (.Staging.Changed) }}#F9E2AF{{ end }}",
-            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#FAB387{{ end }}",
-            "{{ if gt .Ahead 0 }}#CBA6F7{{ end }}",
-            "{{ if gt .Behind 0 }}#B4BEFE{{ end }}"
+          "foreground_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}yellow{{ end }}",
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}red{{ end }}",
+            "{{ if gt .Ahead 0 }}magenta{{ end }}"
           ]
         },
         {
           "template": " \uf105",
-          "foreground": "p:closer",
+          "foreground": "lightWhite",
           "type": "text",
           "style": "plain"
         },
@@ -73,13 +63,13 @@
             "display_default": false
           },
           "template": "{{ if ne .Profile \"default\" }} \ue7ad {{ .Profile }}{{ if .Region }}@{{ .Region }}{{ end }}{{ end }}",
-          "foreground": "p:orange",
+          "foreground": "yellow",
           "type": "aws",
           "style": "plain"
         },
         {
           "template": " \uebd8 {{ .Name }}{{ if .EnvironmentName }} ({{ .EnvironmentName }}){{ end }}",
-          "foreground": "p:blue",
+          "foreground": "blue",
           "type": "az",
           "style": "plain",
           "options": {
@@ -88,13 +78,13 @@
         },
         {
           "template": "\u25bf {{.WorkspaceName}}",
-          "foreground": "p:purple",
+          "foreground": "magenta",
           "type": "terraform",
           "style": "plain"
         },
         {
           "template": " \udb84\udcfe {{.Context}}{{if and .Namespace (ne .Namespace \"default\")}}:{{.Namespace}}{{end}}",
-          "foreground": "p:blue",
+          "foreground": "blue",
           "type": "kubectl",
           "style": "plain",
           "options": {

@@ -27,21 +27,22 @@ _:
       preview:
         width: 84
 
+    # ANSI indices, so the terminal theme supplies light/dark shades.
     theme:
       colors:
         text:
-          primary: "#cdd6f4"
-          secondary: "#a6adc8"
-          inverted: "#1e1e2e"
-          faint: "#6c7086"
-          warning: "#f9e2af"
-          success: "#a6e3a1"
+          primary: "7"
+          secondary: "15"
+          inverted: "0"
+          faint: "8"
+          warning: "3"
+          success: "2"
         background:
-          selected: "#313244"
+          selected: "0"
         border:
-          primary: "#89b4fa"
-          secondary: "#45475a"
-          faint: "#585b70"
+          primary: "4"
+          secondary: "0"
+          faint: "8"
 
     keybindings:
       universal:

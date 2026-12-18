@@ -9,107 +9,108 @@
     "k9s/aliases.yaml".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/common/k9s/aliases.yaml";
 
-    "k9s/skins/catppuccin-mocha.yaml".text = ''
+    # tcell names map to ANSI slots 0-15, so the terminal theme supplies light/dark shades.
+    "k9s/skins/terminal.yaml".text = ''
       k9s:
         body:
-          fgColor: '#cdd6f4'
+          fgColor: default
           bgColor: default
-          logoColor: '#cba6f7'
+          logoColor: purple
         prompt:
-          fgColor: '#cdd6f4'
+          fgColor: default
           bgColor: default
-          suggestColor: '#89b4fa'
+          suggestColor: navy
         help:
-          fgColor: '#cdd6f4'
+          fgColor: default
           bgColor: default
-          sectionColor: '#a6e3a1'
-          keyColor: '#89b4fa'
-          numKeyColor: '#eba0ac'
+          sectionColor: green
+          keyColor: navy
+          numKeyColor: maroon
         frame:
           title:
-            fgColor: '#94e2d5'
+            fgColor: teal
             bgColor: default
-            highlightColor: '#f5c2e7'
-            counterColor: '#f9e2af'
-            filterColor: '#a6e3a1'
+            highlightColor: purple
+            counterColor: olive
+            filterColor: green
           border:
-            fgColor: '#cba6f7'
-            focusColor: '#b4befe'
+            fgColor: purple
+            focusColor: blue
           menu:
-            fgColor: '#cdd6f4'
-            keyColor: '#89b4fa'
-            numKeyColor: '#eba0ac'
+            fgColor: default
+            keyColor: navy
+            numKeyColor: maroon
           crumbs:
-            fgColor: '#1e1e2e'
+            fgColor: default
             bgColor: default
-            activeColor: '#f2cdcd'
+            activeColor: fuchsia
           status:
-            newColor: '#89b4fa'
-            modifyColor: '#b4befe'
-            addColor: '#a6e3a1'
-            pendingColor: '#fab387'
-            errorColor: '#f38ba8'
-            highlightColor: '#89dceb'
-            killColor: '#cba6f7'
-            completedColor: '#6c7086'
+            newColor: navy
+            modifyColor: blue
+            addColor: green
+            pendingColor: yellow
+            errorColor: red
+            highlightColor: aqua
+            killColor: purple
+            completedColor: gray
         info:
-          fgColor: '#fab387'
-          sectionColor: '#cdd6f4'
+          fgColor: yellow
+          sectionColor: default
         views:
           table:
-            fgColor: '#cdd6f4'
+            fgColor: default
             bgColor: default
-            cursorFgColor: '#313244'
-            cursorBgColor: '#45475a'
-            markColor: '#f5e0dc'
+            cursorFgColor: default
+            cursorBgColor: black
+            markColor: fuchsia
             header:
-              fgColor: '#f9e2af'
+              fgColor: olive
               bgColor: default
-              sorterColor: '#89dceb'
+              sorterColor: aqua
           xray:
-            fgColor: '#cdd6f4'
+            fgColor: default
             bgColor: default
-            cursorColor: '#45475a'
-            cursorTextColor: '#1e1e2e'
-            graphicColor: '#f5c2e7'
+            cursorColor: black
+            cursorTextColor: default
+            graphicColor: purple
           charts:
             bgColor: default
             chartBgColor: default
             dialBgColor: default
             defaultDialColors:
-              - '#a6e3a1'
-              - '#f38ba8'
+              - green
+              - red
             defaultChartColors:
-              - '#a6e3a1'
-              - '#f38ba8'
+              - green
+              - red
             resourceColors:
               cpu:
-                - '#cba6f7'
-                - '#89b4fa'
+                - purple
+                - navy
               mem:
-                - '#f9e2af'
-                - '#fab387'
+                - olive
+                - yellow
           yaml:
-            keyColor: '#89b4fa'
-            valueColor: '#cdd6f4'
-            colonColor: '#a6adc8'
+            keyColor: navy
+            valueColor: default
+            colonColor: white
           logs:
-            fgColor: '#cdd6f4'
+            fgColor: default
             bgColor: default
             indicator:
-              fgColor: '#b4befe'
+              fgColor: blue
               bgColor: default
-              toggleOnColor: '#a6e3a1'
-              toggleOffColor: '#a6adc8'
+              toggleOnColor: green
+              toggleOffColor: white
         dialog:
-          fgColor: '#f9e2af'
+          fgColor: olive
           bgColor: default
-          buttonFgColor: '#1e1e2e'
+          buttonFgColor: default
           buttonBgColor: default
-          buttonFocusFgColor: '#1e1e2e'
-          buttonFocusBgColor: '#f5c2e7'
-          labelFgColor: '#f5e0dc'
-          fieldFgColor: '#cdd6f4'
+          buttonFocusFgColor: default
+          buttonFocusBgColor: black
+          labelFgColor: fuchsia
+          fieldFgColor: default
     '';
   };
 }

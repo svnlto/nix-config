@@ -11,22 +11,8 @@ in
     gui:
       theme:
         activeBorderColor:
-          - '#89b4fa'
+          - blue
           - bold
-        inactiveBorderColor:
-          - '#45475a'
-        optionsTextColor:
-          - '#cdd6f4'
-        selectedLineBgColor:
-          - '#313244'
-        cherryPickedCommitBgColor:
-          - '#94e2d5'
-        cherryPickedCommitFgColor:
-          - '#1e1e2e'
-        unstagedChangesColor:
-          - '#f38ba8'
-        defaultFgColor:
-          - '#cdd6f4'
 
       language: 'en'
       timeFormat: '02 Jan 06 15:04 MST'

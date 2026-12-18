@@ -84,8 +84,7 @@ rec {
     GLAB_DUO_CLI_AUTO_RUN = "true";
     LANG = "en_GB.UTF-8";
     LC_ALL = "en_GB.UTF-8";
-    # FZF Catppuccin Mocha theme
-    FZF_DEFAULT_OPTS = "--color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 --color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC --color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8 --color=selected-bg:#45475A --color=border:#6C7086,label:#CDD6F4";
+    FZF_DEFAULT_OPTS = "--color=16";
   };
 
   sessionPath = [
@@ -109,8 +108,8 @@ rec {
   '';
 
   tools = ''
-    # Catppuccin Mocha LS_COLORS for eza
-    export LS_COLORS="di=38;2;137;180;250:ln=38;2;137;220;235:so=38;2;245;194;231:pi=38;2;249;226;175:ex=38;2;243;139;168:bd=38;2;137;180;250;48;2;49;50;68:cd=38;2;137;180;250;48;2;69;71;90:su=38;2;30;30;46;48;2;243;139;168:sg=38;2;30;30;46;48;2;137;180;250:tw=38;2;30;30;46;48;2;166;227;161:ow=38;2;30;30;46;48;2;249;226;175:*.md=38;2;166;227;161:*.json=38;2;249;226;175:*.nix=38;2;137;180;250:*.lua=38;2;137;220;235:*.yaml=38;2;245;194;231"
+    # ANSI LS_COLORS for eza; reverse video (7) puts the terminal background on the colour
+    export LS_COLORS="di=34:ln=36:so=35:pi=33:ex=31:bd=34;40:cd=34;40:su=7;31:sg=7;34:tw=7;32:ow=7;33:*.md=32:*.json=33:*.nix=34:*.lua=36:*.yaml=35"
 
     # Skipped in Claude Code — the cd override confuses the agent
     if command -v zoxide >/dev/null 2>&1 && [[ "$CLAUDECODE" != "1" ]]; then

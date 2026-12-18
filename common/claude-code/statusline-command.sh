@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code status line — Catppuccin Mocha palette
+# Claude Code status line
 # Mirrors Oh My Posh theme (default.omp.json) with matching colors and Nerd Font icons
 
 input=$(cat)
@@ -21,14 +21,14 @@ five_hour_used_pct="${f[4]}"
 five_hour_resets_at="${f[5]}"
 seven_day_used_pct="${f[6]}"
 
-# Catppuccin Mocha palette — exact RGB values from default.omp.json
-pink=$'\033[38;2;245;194;231m'     # p:pink     #F5C2E7
-lavender=$'\033[38;2;180;190;254m' # p:lavender #B4BEFE
-green=$'\033[38;2;166;227;161m'    # p:green    #A6E3A1
-orange=$'\033[38;2;250;179;135m'   # p:orange   #FAB387
-red=$'\033[38;2;243;139;168m'      #            #F38BA8
-os=$'\033[38;2;147;153;178m'       # p:os       #9399B2
-gray=$'\033[38;2;108;112;134m'     # p:overlay0 #6C7086
+# ANSI colours so the terminal theme picks the shade in light and dark mode
+pink=$'\033[35m'
+lavender=$'\033[94m'
+green=$'\033[32m'
+orange=$'\033[33m'   # yellow: ANSI has no orange
+red=$'\033[31m'
+os=$'\033[97m'       # bright white: muted grey in Catppuccin
+gray=$'\033[90m'
 reset=$'\033[0m'
 
 # Nerd Font icons — matching default.omp.json segments
