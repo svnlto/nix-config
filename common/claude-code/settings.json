@@ -92,6 +92,7 @@
       }
     ]
   },
+  "bashOutputMaxChars": 8000,
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
@@ -138,7 +139,6 @@
   "skipWebFetchPreflight": true,
   "alwaysThinkingEnabled": true,
   "effortLevel": "medium",
-  "bashOutputMaxChars": 8000,
   "modelSettings": {
     "claude-opus-5-5": {
       "autoCompactWindow": 500000
@@ -146,7 +146,7 @@
   },
   "tui": "fullscreen",
   "skipWorkflowUsageWarning": true,
-  "theme": "dark-ansi",
+  "theme": "auto",
   "preferredNotifChannel": "ghostty",
   "fileCheckpointingEnabled": true,
   "terminalProgressBarEnabled": true,
