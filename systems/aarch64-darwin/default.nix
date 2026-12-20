@@ -16,6 +16,7 @@ in
     ./homebrew/common.nix
     ./defaults.nix
     ./dock.nix
+    ./spotlight.nix
   ];
 
   environment = {
