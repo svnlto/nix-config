@@ -5,7 +5,7 @@
     finder.FXPreferredViewStyle = "clmv";
     loginwindow.GuestEnabled = false;
 
-    screencapture.location = "/Users/${username}/Documents/Screenshots";
+    screencapture.location = "/Users/${username}/Pictures/Screenshots";
 
     NSGlobalDomain = {
       AppleShowAllExtensions = true;
