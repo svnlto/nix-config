@@ -16,7 +16,6 @@ _:
       "1password"
       "1password-cli"
       "proton-pass"
-      "proton-drive"
       "macpass"
       "ledger-wallet"
 
