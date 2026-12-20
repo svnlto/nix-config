@@ -1,52 +1,29 @@
-{
-  lib,
-  pkgs,
-  username,
-  ...
-}:
+{ lib, pkgs, ... }:
 
 let
-  home = "/Users/${username}";
+  mdutil = "/usr/bin/mdutil";
 
-  # Busy dev trees: indexing them keeps mds hot. Raycast file search needs the
-  # rest of the index, so Spotlight stays on.
-  exclusions = [
-    "${home}/projects"
-    "${home}/go"
-    "${home}/Library/Application Support/Claude"
-    "${home}/Library/Application Support/com.apple.container"
+  # Raycast keeps its own app and file index; nothing here uses Spotlight's.
+  volumes = [
+    "/"
+    "/System/Volumes/Data"
   ];
 
-  # The System Settings > Spotlight > Search Privacy list. No CLI or nix-darwin
-  # option manages it, and `.metadata_never_index` is ignored on macOS 27.
-  plist = "/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist";
-  plutil = "/usr/bin/plutil";
-  jq = lib.getExe pkgs.jq;
-
-  addExclusion = path: ''
-    if ! ${plutil} -extract Exclusions json -o - "${plist}" \
-      | ${jq} -e --arg p ${lib.escapeShellArg path} 'any(.[]; . == $p)' >/dev/null; then
-      ${plutil} -insert Exclusions -string ${lib.escapeShellArg path} -append "${plist}"
-      changed=1
+  disableIndexing = volume: ''
+    if ${mdutil} -s ${lib.escapeShellArg volume} 2>/dev/null | grep -q "Indexing enabled"; then
+      ${mdutil} -i off ${lib.escapeShellArg volume} >/dev/null
+      ${mdutil} -E ${lib.escapeShellArg volume} >/dev/null
     fi
   '';
 
-  # Additive only: dropping a path here leaves it excluded until removed in System Settings.
-  spotlightScript = pkgs.writeShellScript "spotlight-exclusions" ''
+  spotlightScript = pkgs.writeShellScript "spotlight-off" ''
     set -euo pipefail
-    changed=0
-    ${plutil} -extract Exclusions json -o /dev/null "${plist}" 2>/dev/null \
-      || ${plutil} -insert Exclusions -array "${plist}"
-    ${lib.concatMapStringsSep "\n" addExclusion exclusions}
-    if [ "$changed" = 1 ]; then killall mds || true; fi
+    ${lib.concatMapStringsSep "\n" disableIndexing volumes}
   '';
 in
 {
   system.activationScripts.postActivation.text = lib.mkAfter ''
-    echo "==== Configuring Spotlight exclusions ====" >&2
-    if [ -f "${plist}" ]; then
-      # A protected-file denial must not fail activation.
-      ${spotlightScript} || echo "spotlight: could not update exclusions" >&2
-    fi
+    echo "==== Disabling Spotlight indexing ====" >&2
+    ${spotlightScript} || echo "spotlight: could not disable indexing" >&2
   '';
 }
