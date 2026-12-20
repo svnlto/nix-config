@@ -29,7 +29,7 @@ source "tart-cli" "morty" {
   vm_base_name = var.base
   vm_name      = "morty-work"
   cpu_count    = 4
-  memory_gb    = 8
+  memory_gb    = 4
   disk_size_gb = 80
 
   // admin/admin is the cirruslabs base default; it stays (local VM).
