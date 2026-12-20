@@ -29,7 +29,7 @@
       "Bash(wc:*)",
       "Bash(tree:*)",
       "Bash(fd:*)",
-      "Read(~/Documents/obsidian-vault/**)",
+      "Read(~/obsidian-vault/**)",
       "WebSearch"
     ],
     "deny": [

@@ -57,13 +57,13 @@ articles and full sentences. Code, commits, and PRs: write normally.
 ## Superpowers Output
 
 Specs and plans go to the Obsidian vault, not the project repo:
-`$HOME/Documents/obsidian-vault/Work/superpowers/{specs,plans}/`.
+`$HOME/obsidian-vault/Work/superpowers/{specs,plans}/`.
 Invoke `obsidian:obsidian-markdown` and write Obsidian Flavored Markdown
 (frontmatter, wikilinks, callouts).
 
 ## Obsidian Vault Access
 
-Vault at `$HOME/Documents/obsidian-vault`. Default to filesystem tools
+Vault at `$HOME/obsidian-vault`. Default to filesystem tools
 (Read/Write/Edit/Grep/Glob) for all content — no process spawn, works
 when Obsidian is closed. Use the `obsidian-cli` skill only for what the
 filesystem can't do: wikilink/alias resolution, backlinks and graph

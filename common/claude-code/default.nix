@@ -67,7 +67,7 @@ in
 
     # Owner's skill context files (vault path, team roles, house style) live in the private vault.
     ".claude/context" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && username == "svenlito") {
-      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Documents/obsidian-vault/Meta/claude-context";
+      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/obsidian-vault/Meta/claude-context";
     };
   };
 
@@ -90,7 +90,7 @@ in
     claudeVaultDir = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && username == "svenlito") (
       config.lib.dag.entryAfter [ "writeBoundary" ] ''
         settingsLocal="${config.home.homeDirectory}/.claude/settings.local.json"
-        vault="${config.home.homeDirectory}/Documents/obsidian-vault"
+        vault="${config.home.homeDirectory}/obsidian-vault"
         [ -e "$settingsLocal" ] || echo '{}' > "$settingsLocal"
         if ${pkgs.jq}/bin/jq --arg d "$vault" \
           '.permissions.additionalDirectories = ((.permissions.additionalDirectories // []) + [$d] | unique)' \
