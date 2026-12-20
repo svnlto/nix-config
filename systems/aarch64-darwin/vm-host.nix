@@ -262,6 +262,18 @@ let
         ;;
     esac
   '';
+
+  # `container machine run` boots a stopped machine, so without this check any
+  # client that reconnects on its own (herdr) restarts devbox after a stop.
+  devboxProxy = pkgs.writeShellScript "devbox-proxy" ''
+    container=/opt/homebrew/bin/container
+    if ! "$container" machine inspect devbox 2>/dev/null \
+      | ${pkgs.jq}/bin/jq -e '.[0].status == "running"' >/dev/null; then
+      echo "devbox is stopped; start it with: just devbox-start" >&2
+      exit 1
+    fi
+    exec "$container" machine run --root -i -n devbox -- /usr/sbin/sshd -i
+  '';
 in
 {
   environment.systemPackages = [
@@ -347,12 +359,12 @@ in
   };
 
   # devbox (Apple container machine, `just devbox-up`): sshd runs per connection
-  # inside the box, so nothing listens and the machine IP never matters. Full
-  # container path because GUI clients (Claude desktop) lack Homebrew on PATH.
+  # inside the box, so nothing listens and the machine IP never matters. The
+  # proxy only connects to a running box (see devboxProxy).
   home-manager.users.${username}.home.file.".ssh/config.d/devbox".text = ''
     Host devbox
       User ${username}
-      ProxyCommand /opt/homebrew/bin/container machine run --root -i -n devbox -- /usr/sbin/sshd -i
+      ProxyCommand ${devboxProxy}
       IdentityFile ~/.ssh/devbox_operator
       IdentitiesOnly yes
       ForwardAgent yes

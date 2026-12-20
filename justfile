@@ -167,6 +167,14 @@ devbox-update ref="main":
     just _devbox-ref-pushed "{{ ref }}"
     ssh devbox bash -l -s "$flake_url" "{{ ref }}" <systems/aarch64-darwin/devbox/apply-flake.sh
 
+# Boot devbox; `ssh devbox` refuses to start a stopped box on its own
+devbox-start:
+    container machine run -n devbox -- true
+
+# Stop devbox; it stays stopped until `just devbox-start`
+devbox-stop:
+    container machine stop devbox
+
 _devbox-ref-pushed ref:
     #!/usr/bin/env bash
     set -euo pipefail
