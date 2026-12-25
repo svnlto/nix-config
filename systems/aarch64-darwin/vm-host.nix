@@ -92,12 +92,14 @@ let
   # gatewayAddress, egressing through the SOCKS tunnel. Runs as root to bind
   # privileged ports on the alias, then drops to nobody.
   corpGateway = pkgs.writeText "corp-gateway.py" ''
-    import asyncio, logging, os, pwd, socket, struct, sys, time
+    import asyncio, ipaddress, logging, os, pwd, socket, struct, subprocess, sys, time
     from collections import defaultdict
 
     HOSTS_FILE, ADDRESS, DNS_PORT = sys.argv[1], sys.argv[2], int(sys.argv[3])
     SOCKS = ("127.0.0.1", 1080)
     CONNECT_TIMEOUT = 30
+    TAILNET = ipaddress.ip_network("100.64.0.0/10")
+    TAILNET_PORT = 443
 
     def load(path):
         routes = defaultdict(set)
@@ -119,7 +121,18 @@ let
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", stream=sys.stdout)
     log = logging.info
 
-    def dns_answer(q):
+    def tailnet_ip():
+        iface = None
+        for line in subprocess.run(["/sbin/ifconfig"], capture_output=True, text=True).stdout.splitlines():
+            if not line[:1].isspace():
+                iface = line.split(":", 1)[0]
+            # utun only: carrier-grade NAT Wi-Fi also hands out 100.64.0.0/10, and that must never get a listener
+            elif iface.startswith("utun") and line.split()[:1] == ["inet"]:
+                if ipaddress.ip_address(line.split()[1]) in TAILNET:
+                    return line.split()[1]
+        return None
+
+    def dns_answer(q, address):
         p, labels = 12, []
         while q[p]:
             labels.append(q[p + 1:p + 1 + q[p]].decode())
@@ -130,16 +143,19 @@ let
             return q[:2] + struct.pack(">HHHHH", 0x8183, 1, 0, 0, 0) + question
         if qtype != 1:
             return q[:2] + struct.pack(">HHHHH", 0x8180, 1, 0, 0, 0) + question
-        record = struct.pack(">HHHIH", 0xC00C, 1, 1, 30, 4) + socket.inet_aton(ADDRESS)
+        record = struct.pack(">HHHIH", 0xC00C, 1, 1, 30, 4) + socket.inet_aton(address)
         return q[:2] + struct.pack(">HHHHH", 0x8180, 1, 1, 0, 0) + question + record
 
     class Dns(asyncio.DatagramProtocol):
+        def __init__(self, address):
+            self.address = address
+
         def connection_made(self, transport):
             self.transport = transport
 
         def datagram_received(self, q, addr):
             try:
-                self.transport.sendto(dns_answer(q), addr)
+                self.transport.sendto(dns_answer(q, self.address), addr)
             except (IndexError, struct.error, UnicodeDecodeError):
                 pass
 
@@ -220,16 +236,32 @@ let
                 cw.close()
         return handle
 
+    async def watch_tailnet(bound):
+        while True:
+            await asyncio.sleep(30)
+            if (now := tailnet_ip()) != bound:
+                # binds below 1024 need root, which is gone: exit so launchd restarts on the new address
+                raise SystemExit(f"tailnet address {bound} -> {now}, restarting")
+
     async def main():
         loop = asyncio.get_running_loop()
         servers = [await asyncio.start_server(relay(port, targets), ADDRESS, port) for port, targets in ROUTES.items()]
-        await loop.create_datagram_endpoint(Dns, local_addr=("127.0.0.1", DNS_PORT))
+        await loop.create_datagram_endpoint(lambda: Dns(ADDRESS), local_addr=("127.0.0.1", DNS_PORT))
+        # Phone over Tailscale: split DNS points at rick's tailnet IP, answered with that IP, HTTPS relayed on it.
+        tailnet = tailnet_ip()
+        if tailnet and TAILNET_PORT in ROUTES:
+            servers.append(await asyncio.start_server(relay(TAILNET_PORT, ROUTES[TAILNET_PORT]), tailnet, TAILNET_PORT))
+            tailnet_dns = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            # InternetSharing (tart's NAT DNS proxy) holds *:53; SO_REUSEADDR lets this more specific bind coexist.
+            tailnet_dns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            tailnet_dns.bind((tailnet, 53))
+            await loop.create_datagram_endpoint(lambda: Dns(tailnet), sock=tailnet_dns)
         if os.getuid() == 0:
             nobody = pwd.getpwnam("nobody")
             os.setgid(nobody.pw_gid)
             os.setuid(nobody.pw_uid)
-        log(f"gateway on {ADDRESS} ports {sorted(ROUTES)}, DNS 127.0.0.1:{DNS_PORT} for {sorted(NAMES)}")
-        await asyncio.gather(*(s.serve_forever() for s in servers), asyncio.Event().wait())
+        log(f"gateway on {ADDRESS} ports {sorted(ROUTES)}, DNS 127.0.0.1:{DNS_PORT}, tailnet {tailnet or 'down'} for {sorted(NAMES)}")
+        await asyncio.gather(*(s.serve_forever() for s in servers), asyncio.Event().wait(), watch_tailnet(tailnet))
 
     asyncio.run(main())
   '';
