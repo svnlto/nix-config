@@ -119,11 +119,11 @@ rec {
     fi
 
     # Process substitution corrupts the Claude Code shell snapshot
-    if command -v fzf >/dev/null 2>&1 && [[ -z "$CLAUDE_CODE_SESSION" ]]; then
+    if command -v fzf >/dev/null 2>&1 && [[ "$CLAUDECODE" != "1" ]]; then
       source <(fzf --zsh)
     fi
 
-    if command -v carapace >/dev/null 2>&1 && [[ -z "$CLAUDE_CODE_SESSION" ]]; then
+    if command -v carapace >/dev/null 2>&1 && [[ "$CLAUDECODE" != "1" ]]; then
       source <(carapace _carapace zsh)
     fi
   '';
