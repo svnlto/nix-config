@@ -115,49 +115,9 @@ spawn-morty:
     echo "spawned morty. Run: tart run morty"
 
 # --- devbox (personal dev machine) -----------------------------------------
-# An Apple container machine built from this flake; not Jetify's `devbox` CLI.
+# An Ubuntu host set up from this flake; not Jetify's `devbox` CLI.
 # Untracked inputs: ~/.config/devbox/ssh_config.local, ~/.gitconfig-local,
 # ~/.ssh/known_hosts.
-
-# Create the devbox machine from <ref> (must be pushed: the box clones origin)
-devbox-up ref="main":
-    #!/usr/bin/env bash
-    set -euo pipefail
-    dir=systems/aarch64-darwin/devbox
-    cfg="$HOME/.config/devbox"
-    key="$HOME/.ssh/devbox_operator"
-    flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
-    # Every in-box script goes over stdin: `container machine run` re-splits quoted args.
-    in_box() { container machine run -i -n devbox "$@"; }
-
-    if container machine inspect devbox >/dev/null 2>&1; then
-      echo "devbox exists; apply config changes with: just devbox-update {{ ref }}" >&2; exit 1
-    fi
-    just _devbox-ref-pushed "{{ ref }}"
-    container build --progress plain -t devbox-base:latest -f "$dir/Containerfile" "$dir" </dev/null
-
-    [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C devbox-operator -f "$key"
-    mkdir -p "$cfg"
-
-    container machine create devbox-base:latest --name devbox --home-mount none --cpus 4 --memory 8G
-    in_box --root -- bash -s "$(id -un)" <"$dir/bootstrap-root.sh"
-
-    stage() { # <src> <name>: copy a rick file into the box's staging dir
-      if [ -f "$1" ]; then
-        printf 'mkdir -p /tmp/devbox-in && base64 -d >/tmp/devbox-in/%s <<"EOF"\n%s\nEOF\n' "$2" "$(base64 <"$1")" | in_box -- bash -s
-      fi
-    }
-    stage "$key.pub" operator.pub
-    stage "$cfg/ssh_config.local" ssh_config.local
-    stage "$HOME/.gitconfig-local" gitconfig-local
-    stage "$HOME/.ssh/known_hosts" known_hosts
-    in_box -- bash -s <"$dir/bootstrap-user.sh"
-    in_box -- bash -l -s "$flake_url" "{{ ref }}" <"$dir/apply-flake.sh"
-
-    printf 'devbox %s\n' "$(echo 'cut -d" " -f1,2 /etc/ssh/ssh_host_ed25519_key.pub' | in_box --root -- bash -s)" >"$cfg/known_hosts"
-    ssh devbox true
-
-    echo "devbox ready. Next: herdr machine add devbox; then in the box: glab auth login, claude"
 
 # Set up devbox on an existing Ubuntu host you can already ssh into as a sudoer
 devbox-up-remote host ref="main":
@@ -190,9 +150,11 @@ devbox-up-remote host ref="main":
     ssh "{{ host }}" DEVBOX_IN="$tmp/in" bash -s <"$dir/bootstrap-user.sh"
     ssh "{{ host }}" bash -l -s "$flake_url" "{{ ref }}" <"$dir/apply-flake.sh"
     ssh "{{ host }}" rm -r "$tmp"
+    rex server install --label "{{ host }}" --yes "ssh://{{ host }}"
 
     echo "devbox ready on {{ host }}. Give its Host entry in ~/.ssh/config.local:"
     echo "  IdentityFile ~/.ssh/devbox_operator, IdentitiesOnly yes, ForwardAgent yes"
+    echo "Next on the host: sudo tailscale up, glab auth login, claude"
 
 # Apply pushed <ref> of this flake inside devbox (or <host>); projects, logins and images stay
 devbox-update ref="main" host="devbox":
@@ -201,14 +163,6 @@ devbox-update ref="main" host="devbox":
     flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
     just _devbox-ref-pushed "{{ ref }}"
     ssh "{{ host }}" bash -l -s "$flake_url" "{{ ref }}" <systems/aarch64-darwin/devbox/apply-flake.sh
-
-# Boot devbox; `ssh devbox` refuses to start a stopped box on its own
-devbox-start:
-    container machine run -n devbox -- true
-
-# Stop devbox; it stays stopped until `just devbox-start`
-devbox-stop:
-    container machine stop devbox
 
 _devbox-ref-pushed ref:
     #!/usr/bin/env bash

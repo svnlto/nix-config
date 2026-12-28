@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Per-box user setup for devbox, piped in by `just devbox-up` via
-# `container machine run`. apply-flake.sh then applies the config.
+# Per-host user setup for devbox, piped in over ssh by
+# `just devbox-up-remote`. apply-flake.sh then applies the config.
 # Reads staged files from $DEVBOX_IN (default /tmp/devbox-in): operator.pub
 # (required), ssh_config.local, gitconfig-local, known_hosts (optional).
 set -euo pipefail

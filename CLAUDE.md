@@ -48,17 +48,18 @@ Defined in `flake.nix`:
   `systems/aarch64-darwin/corporate.nix` (a vendor-agnostic managed-Mac
   skeleton — fill in the employer's VPN CA / SSO / tooling there)
 - `minimal-x86` / `minimal-arm` — Linux home-manager (containers, cloud)
-- `devbox` — Linux home-manager profile for rick's personal dev machine,
-  an Apple container machine reached as `ssh devbox`. `just devbox-up <ref>`
-  creates it; `just devbox-update <ref>` applies config changes in place
+- `devbox` / `devbox-x86` — Linux home-manager profile for rick's
+  personal dev machine, an existing Ubuntu host (`devbox-x86` on x86).
+  `just devbox-up-remote <host> <ref>` sets a host up over ssh (sudo on
+  the host), including Tailscale and a Rex server;
+  `just devbox-update <ref> [host]` applies config changes in place
   (projects, logins and images stay). Both pull the flake from origin, so
-  push the ref first. No recipe deletes the box. Image and bootstrap
-  scripts live in `systems/aarch64-darwin/devbox/`; the profile sets
-  `HM_FLAKE_PROFILE=devbox` so `nixswitch` inside the box applies it
-- `devbox-x86` — the same profile on an existing x86 Ubuntu host.
-  `just devbox-up-remote <host> <ref>` sets it up over ssh (sudo on the
-  host); `just devbox-update <ref> <host>` applies changes. The host's
-  ssh `Host` entry is untracked, in `~/.ssh/config.local`
+  push the ref first. Bootstrap scripts live in
+  `systems/aarch64-darwin/devbox/`; the profile sets `HM_FLAKE_PROFILE`
+  so `nixswitch` on the host applies it. The current host is on the
+  tailnet as `devbox`; rick's `ssh devbox` entry (`vm-host.nix`) reaches
+  it through `tailscale nc`. Any other host's ssh `Host` entry is
+  untracked, in `~/.ssh/config.local`
 
 Every macOS host shares `homebrew/common.nix` (baseline) + its own
 `homebrew/<host>.nix` (host-specific brews/casks).

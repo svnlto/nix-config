@@ -1,7 +1,6 @@
-# devbox: the personal dev machine (Apple container machine on rick, or an
-# existing x86 Ubuntu host as devbox-x86). The minimal profile plus herdr, SSH
-# and signing through the agent forwarded from rick, and disk housekeeping for a
-# sparse disk that only shrinks on fstrim.
+# devbox: the personal dev machine, an existing Ubuntu host (devbox-x86 on
+# x86). The minimal profile plus SSH and signing through the agent forwarded
+# from rick, and weekly store cleanup.
 {
   config,
   pkgs,

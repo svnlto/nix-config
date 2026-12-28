@@ -212,15 +212,14 @@
           username = defaultUsername;
           system = "aarch64-linux";
         };
-        # Personal dev machine: an Apple container machine on rick
-        # (`just devbox-up`).
+        # Personal dev machine: an existing Ubuntu host
+        # (`just devbox-up-remote`).
         devbox = mkHomeManagerConfig {
           username = defaultUsername;
           system = "aarch64-linux";
           extraModules = [ ./systems/aarch64-linux/devbox.nix ];
         };
-        # The same profile on an existing x86 Ubuntu host
-        # (`just devbox-up-remote`).
+        # The same profile on an x86 host.
         devbox-x86 = mkHomeManagerConfig {
           username = defaultUsername;
           system = "x86_64-linux";
