@@ -110,7 +110,6 @@
             ./common
             ./systems/${system}
             {
-              networking.hostName = hostname;
               # nix-darwin builds its own pkgs, so apply the overlay here too.
               nixpkgs.overlays = [ freshToolsOverlay ];
             }

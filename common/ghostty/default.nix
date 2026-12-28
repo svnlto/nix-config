@@ -85,9 +85,7 @@ in
 
       mouse-hide-while-typing = true
 
-      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-        macos-option-as-alt = true
-      ''}
+      macos-option-as-alt = true
       confirm-close-surface = false
     '';
   };

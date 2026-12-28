@@ -30,7 +30,7 @@ let
     ln -s ${copierEnv}/bin/copier $out/bin/copier
   '';
 in
-rec {
+{
   corePackages = with pkgs; [
     oh-my-posh
     eza
@@ -46,10 +46,8 @@ rec {
     fzf
     curl
     wget
-    gh
     glab
     lazygit
-    direnv
     fd
     jq
     gnused

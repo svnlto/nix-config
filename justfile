@@ -30,9 +30,9 @@ switch:
       *) echo "unsupported OS: $(uname -s)" >&2; exit 1 ;;
     esac
 
-# Validate the flake without building
+# Evaluate every host, macOS and Linux, without building
 check:
-    {{ nix }} flake check --no-build
+    {{ nix }} flake check --no-build --all-systems
 
 # Update all flake inputs
 update:

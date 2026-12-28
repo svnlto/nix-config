@@ -1,7 +1,7 @@
 let
   constants = import ../constants.nix;
 in
-rec {
+{
   aliases = {
     c = "clear";
 
@@ -49,6 +49,7 @@ rec {
     size = constants.history.shellHistorySize;
     save = constants.history.shellHistorySize;
     path = "$HOME/.zsh_history";
+    append = true;
     ignoreAllDups = true;
     share = true;
     extended = true;
@@ -63,10 +64,9 @@ rec {
     ];
   };
 
-  # share_history and HIST_EXPIRE_DUPS_FIRST come from historyConfig — don't repeat them.
+  # Only what historyConfig has no option for.
   historyOptions = ''
     setopt hist_reduce_blanks
-    setopt APPEND_HISTORY
   '';
 
   options = ''
