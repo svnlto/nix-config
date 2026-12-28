@@ -104,3 +104,7 @@ The list items in our terminal setup wizard have indentation and rendering issue
 Spec out a design system for our first-run wizard and CLI using Charm components	tui-design
 Our TUI feels cluttered and breaks in a narrow tmux split, review it	tui-design
 Design a lazygit-style split view for browsing pipelines	tui-design
+# --- aws-diagram (picture of a live account, vs designing in architecture-designer) ---
+Make a Cloudcraft-style diagram of what is running in our AWS dev account	aws-diagram
+Visualise the live resources in eu-west-1 so I can post it in Teams	aws-diagram
+Map out the VPCs, load balancers and Lambdas that exist in this AWS account	aws-diagram

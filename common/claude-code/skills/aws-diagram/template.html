@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS map</title>
+<meta name="claude:search" content="An isometric architecture map of an AWS account, drawn from a read-only scan in the style of Cloudcraft. Blocks stand for compute, load balancers, functions, APIs, queues, tables and buckets, sitting on VPC and subnet plates, with labelled arrows for how they connect. Click a block for its details; findings and a drawn-versus-total inventory follow below.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f161b);--ink:light-dark(#14181c,#e7ecef);--mute:light-dark(#5b6670,#9aa7b1);
+--rule:light-dark(#e3e8ec,#24313a);--grid:light-dark(#edf1f4,#18232a);
+--acc:#e3120b;--acc-soft:light-dark(#fde8e7,#3a1614);
+--vpc-t:light-dark(#efeafd,#231c38);--vpc-l:light-dark(#d9cff8,#1a1529);--vpc-r:light-dark(#c6b8f2,#151122);
+--pub-t:light-dark(#e3f3e6,#173022);--pub-l:light-dark(#c9e6cf,#11251a);--pub-r:light-dark(#b4dbbc,#0d1d14);
+--prv-t:light-dark(#e2eef8,#16283a);--prv-l:light-dark(#c8dcee,#11202e);--prv-r:light-dark(#b3cde5,#0d1824);
+--grp-t:light-dark(#f3f5f7,#18222a);--grp-l:light-dark(#e1e6ea,#131b21);--grp-r:light-dark(#d2d9df,#0f161b);
+--halo:var(--bg);--sans:"Segoe UI",-apple-system,system-ui,Roboto,sans-serif;--disp:"Segoe UI Variable Display","Segoe UI",-apple-system,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+code{overflow-wrap:anywhere;font-size:.92em}
+main{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 12px}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 var(--disp);margin:0 0 10px;letter-spacing:-.01em;max-width:26ch}
+.meta{color:var(--mute);margin:0;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));border-block:1px solid var(--rule);margin:18px 0 0}
+.figs div{padding:14px 16px 14px 0}
+.figs b{display:block;font:700 34px/1.1 var(--disp)}
+.figs span{color:var(--mute);font-size:14px}
+.figs .hot b{color:var(--acc)}
+figure{margin:0;border-bottom:1px solid var(--rule)}
+.map{overflow-x:auto}
+svg.iso{display:block;width:100%;min-width:820px;height:auto;font-family:var(--sans)}
+.iso text{fill:var(--ink)}
+.iso .sub{fill:var(--mute)}
+.iso .warn{fill:var(--acc);font-weight:600}
+.iso .gl{fill:#fff}
+.iso .ghost .gl{fill:var(--acc)}
+.iso .el{font-size:11px;paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round;fill:var(--mute)}
+.iso .el.warn{fill:var(--acc)}
+.iso .edge{fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.7}
+.iso .edge.inferred{stroke-dasharray:4 4;opacity:.5}
+.iso .edge.broken{stroke:var(--acc);opacity:1;stroke-dasharray:6 4}
+.iso .ah{fill:var(--ink)}.iso .ahr{fill:var(--acc)}
+.iso .n{cursor:pointer}
+.iso .n:hover polygon,.iso .n:hover path,.iso .n:hover ellipse{filter:brightness(1.12)}
+.iso .n.sel polygon,.iso .n.sel path,.iso .n.sel ellipse{stroke:var(--ink);stroke-width:1.4}
+.iso .off{opacity:.5}
+.iso .ghost polygon{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.3;stroke-dasharray:5 3}
+figcaption{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:14px 0 18px;font-size:14px;color:var(--mute)}
+#detail{color:var(--ink);min-height:84px}
+#detail h3{margin:0 0 4px;font-size:16px}
+#detail dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;margin:0}
+#detail dt{color:var(--mute)}#detail dd{margin:0;overflow-wrap:anywhere}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+section{padding:28px 0;border-bottom:1px solid var(--rule)}
+h2{font:700 24px/1.15 var(--disp);margin:0 0 14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px}
+ol.find{margin:0;padding:0;list-style:none}
+ol.find li{padding:12px 0;border-top:1px solid var(--rule)}
+ol.find li:first-child{border-top:0;padding-top:0}
+ol.find b{display:block}
+ol.find .sev{color:var(--acc)}
+ol.find p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:68ch}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:12px;background:var(--grid);border-radius:2px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink)}
+.bar .v{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin:14px 0 0;max-width:70ch}
+footer{padding:22px 0 40px;color:var(--mute);font-size:14px}
+footer p{max-width:72ch;margin:0 0 8px}
+@media(max-width:700px){figcaption{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 id="title"></h1>
+<p class="meta" id="meta"></p>
+<div class="figs" id="figs"></div>
+</header>
+<figure>
+<div class="map"><svg class="iso" id="iso" role="img"></svg></div>
+<figcaption>
+<div id="detail"><h3>Click any block</h3>Details for the resource appear here. Faded blocks are stopped; dashed lines are links inferred from names, not from config; red marks what is broken.</div>
+<div class="keys" id="keys"></div>
+</figcaption>
+</figure>
+<div class="cols">
+<section id="find-sec"><h2>What to fix</h2><ol class="find" id="findings"></ol></section>
+<section id="cov-sec"><h2>Drawn versus present</h2><div class="bars" id="bars"></div><p class="note" id="note"></p></section>
+</div>
+<footer id="footer"></footer>
+</main>
+<script type="application/json" id="model">/*MODEL*/null</script>
+<script>
+{
+const M=JSON.parse(document.getElementById('model').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+const CAT={compute:['#ED7100','Compute'],net:['#8C4FFF','Networking & API'],db:['#C925D1','Database'],store:['#7AA116','Storage'],integ:['#E7157B','Integration'],sec:['#DD344C','Security'],ext:['#7d8a96','External']};
+const box=(cat,g,w,d,h)=>({cat,shape:'box',g,w,d,h});
+const cyl=(cat,g,r,h)=>({cat,shape:'cyl',g,r,h,w:r*2,d:r*2});
+const TYPES={
+ ec2:box('compute','EC2',1.5,1.5,1.5),lambda:box('compute','λ',1.6,1.6,1.1),ecs:box('compute','ECS',2.2,2.2,1.3),
+ 'ecs-service':box('compute','SVC',1.8,1.8,1.1),eks:box('compute','EKS',2.2,2.2,1.3),asg:box('compute','ASG',2,2,1),
+ alb:box('net','ALB',3.2,1.8,.45),nlb:box('net','NLB',3.2,1.8,.45),apigw:box('net','API',2.4,1.8,.5),
+ igw:box('net','IGW',1.6,1.6,.9),nat:box('net','NAT',1.6,1.6,.9),vpce:box('net','VPCE',1.5,1.5,.6),
+ tgw:box('net','TGW',2,2,.7),cloudfront:box('net','CF',2.4,1.8,.5),route53:box('net','R53',1.8,1.8,.5),
+ sns:box('integ','SNS',2.2,1.8,.5),sqs:box('integ','SQS',2.2,1.8,.5),eventbridge:box('integ','EB',2.2,1.6,.5),
+ stepfunctions:box('integ','SFN',2.2,1.8,.6),kinesis:box('integ','KDS',2.2,1.8,.6),
+ dynamodb:cyl('db','DDB',.9,1.1),rds:cyl('db','RDS',1,1.3),aurora:cyl('db','AUR',1,1.4),elasticache:cyl('db','EC',.9,1),
+ s3:cyl('store','S3',.9,.9),efs:cyl('store','EFS',.9,.8),
+ kms:box('sec','KMS',1.5,1.5,.8),secret:box('sec','SM',1.5,1.5,.8),
+ external:box('ext','↗',1.8,1.6,.8),other:box('ext','?',1.6,1.6,.8)};
+
+const K=.8660254,G=26,PAD=.8,BACK=1.6,GAP=2.5,CH=7.1,CHS=6.1,MAXL=24;
+const short=(s,max=MAXL)=>{s=String(s??'');return s.length>max?s.slice(0,max-1)+'…':s};
+const units=(s,ch,max)=>short(s,max).length*ch/G;
+
+const nodes=M.nodes.map(n=>{const t=TYPES[n.type]||TYPES.other;return{...t,...n,g:n.glyph||t.g,info:n.info||{}}});
+const N=Object.fromEntries(nodes.map(n=>[n.id,n]));
+const edges=(M.edges||[]).map(e=>({kind:'config',...e}));
+
+const ranks=ids=>{
+ const inside=new Set(ids),r=Object.fromEntries(ids.map(i=>[i,0]));
+ const es=edges.filter(e=>inside.has(e.from)&&inside.has(e.to)&&e.from!==e.to);
+ for(let k=0;k<ids.length;k++)es.forEach(e=>{r[e.to]=Math.max(r[e.to],r[e.from]+1)});
+ return{r,linked:es.length>0};
+};
+
+const pack=(ids,label,sub)=>{
+ const ns=ids.map(i=>N[i]);
+ const{r,linked}=ranks(ids);
+ const ncol=Math.min(3,ns.length);
+ const cols=linked?[...new Set(ns.map(n=>r[n.id]))].sort((a,b)=>a-b).map(k=>ns.filter(n=>r[n.id]===k))
+  :Array.from({length:ncol},(_,c)=>ns.filter((_,i)=>i%ncol===c));
+ const row={};
+ cols.forEach(c=>{
+  const used=new Set();
+  c.forEach(n=>{
+   const pr=linked?edges.filter(e=>e.to===n.id&&row[e.from]!=null).map(e=>row[e.from]).sort((a,b)=>a-b):[];
+   let want=pr.length?pr[Math.floor((pr.length-1)/2)]:0;
+   while(used.has(want))want++;
+   used.add(want);row[n.id]=want;
+  });
+ });
+ const inside=new Set(ids);
+ const gapAfter=c=>Math.max(0,...edges.filter(e=>c.some(n=>n.id===e.from)&&inside.has(e.to)&&e.label).map(e=>e.label.length*6.2/(K*G)));
+ const cw=cols.map(c=>Math.max(...c.map(n=>Math.max(n.w,units(n.label,CH),units(n.sub,CHS))))+1.1+(linked?gapAfter(c)+.8:0));
+ const rows=Math.max(0,...ns.map(n=>row[n.id]+1));
+ const rd=Array.from({length:rows},(_,i)=>Math.max(0,...ns.filter(n=>row[n.id]===i).map(n=>n.d))+2.4);
+ cols.forEach((c,ci)=>c.forEach(n=>{n.rx=PAD+cw.slice(0,ci).reduce((a,b)=>a+b,0);n.ry=BACK+rd.slice(0,row[n.id]).reduce((a,b)=>a+b,0)+(rd[row[n.id]]-2.4-n.d)/2}));
+ const band=sub?1.7:1.1;
+ return{ns,w:Math.max(cw.reduce((a,b)=>a+b,0)+PAD,units(label,7.6,60)+1.2,units(sub,6.5,60)+1.2,ns.length?0:6),d:rd.reduce((a,b)=>a+b,0)+BACK+band};
+};
+
+const plates=[],attached=[];
+const place=(p,x,y,z,h,c,o,d=p.d)=>{plates.push({x,y,z,h,w:p.w,d,c,...o});p.ns.forEach(n=>{n.x=x+n.rx;n.y=y+n.ry+(d-p.d)/2;n.z=z+h})};
+
+let cy=0,vpcW=0;
+(M.vpcs||[]).forEach(v=>{
+ const subs=(v.subnets||[]).map(s=>({s,p:pack(s.nodes||[],s.label,s.sub)}));
+ const rows=[subs.filter(x=>x.s.kind==='public'),subs.filter(x=>x.s.kind!=='public')].filter(r=>r.length);
+ const rowD=rows.map(r=>Math.max(...r.map(x=>x.p.d)));
+ const rowW=rows.map(r=>r.reduce((a,x)=>a+x.p.w+.5,-.5));
+ const band=1.5,w=Math.max(0,...rowW,units(v.label+' · '+v.sub,8.2,60)+1)+2*PAD,d=rowD.reduce((a,b)=>a+b+.5,-.5)+2*PAD+band;
+ const att=(v.attached||[]).map(i=>N[i]);
+ const y0=cy+(att.length?Math.max(...att.map(n=>n.d))+2.6:0);
+ plates.push({x:0,y:y0,z:0,h:.3,w,d,c:'vpc',t:v.label+(v.sub?' · '+v.sub:''),big:1,warn:v.warn});
+ let ry=y0+PAD;
+ rows.forEach((r,ri)=>{let rx=PAD;r.forEach(({s,p})=>{place(p,rx,ry,.3,.15,s.kind==='public'?'pub':'prv',{t:s.label,s:s.sub,warn:s.warn},rowD[ri]);rx+=p.w+.5});ry+=rowD[ri]+.5});
+ att.forEach((n,i)=>{n.x=w/2-att.length*1.4+i*2.8;n.y=y0-n.d-2.6;n.z=0;n.stub=y0-.1;attached.push(n)});
+ cy=y0+d+GAP;vpcW=Math.max(vpcW,w);
+});
+
+const packed=(M.groups||[]).map(g=>({g,p:pack(g.nodes||[],g.label,g.sub)}));
+const totalD=packed.reduce((a,{p})=>a+p.d+GAP,0);
+const colH=Math.max(cy-GAP,totalD/Math.ceil(Math.sqrt(packed.length||1)),16);
+let gx=(M.vpcs||[]).length?vpcW+GAP+1:0,gy=0,colW=0;
+packed.forEach(({g,p})=>{
+ if(gy>0&&gy+p.d>colH){gx+=colW+GAP;gy=0;colW=0}
+ place(p,gx,gy,0,.15,'grp',{t:g.label,s:g.sub,warn:g.warn});
+ gy+=p.d+GAP;colW=Math.max(colW,p.w);
+});
+
+nodes.forEach(n=>{n.cx=n.shape==='cyl'?n.x+n.r:n.x+n.w/2;n.cy=n.shape==='cyl'?n.y+n.r:n.y+n.d/2;n.top=n.z+n.h});
+
+let bx=[1e9,-1e9],by=[1e9,-1e9];
+const P=(x,y,z=0)=>{const X=(x-y)*K*G,Y=(x+y)*.5*G-z*G;bx=[Math.min(bx[0],X),Math.max(bx[1],X)];by=[Math.min(by[0],Y),Math.max(by[1],Y)];return[X,Y]};
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const mix=(hex,f)=>{const v=parseInt(hex.slice(1),16);return'#'+[v>>16,v>>8&255,v&255].map(c=>Math.round(c*(1-f)).toString(16).padStart(2,'0')).join('')};
+const ftext=(x,y,z,s,o={})=>{
+ const str=short(s,o.max);if(!str)return'';
+ const[X,Y]=P(x,y,z);if(!o.anchor)P(x+str.length*(o.fs||11)*.62/G,y+.6,z);
+ return`<text transform="matrix(${K} .5 ${-K} .5 ${X.toFixed(1)} ${Y.toFixed(1)})" font-size="${o.fs||11}"${o.anchor?' text-anchor="middle" dominant-baseline="central"':''} class="${o.cls||''}"${o.fw?` font-weight="${o.fw}"`:''}>${esc(str)}</text>`;
+};
+const prism=(x,y,w,d,z,h,f)=>{
+ const top=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+ const L=[P(x,y+d,z+h),P(x+w,y+d,z+h),P(x+w,y+d,z),P(x,y+d,z)];
+ const R=[P(x+w,y,z+h),P(x+w,y+d,z+h),P(x+w,y+d,z),P(x+w,y,z)];
+ return`<polygon points="${pts(L)}" fill="${f[1]}"/><polygon points="${pts(R)}" fill="${f[2]}"/><polygon points="${pts(top)}" fill="${f[0]}"/>`;
+};
+const cylinder=n=>{
+ const[bX,bY]=P(n.cx,n.cy,n.z),[tX,tY]=P(n.cx,n.cy,n.top),rx=Math.SQRT2*n.r*K*G,ry=Math.SQRT2*n.r*.5*G,base=CAT[n.cat][0];
+ P(n.cx+n.r*1.5,n.cy-n.r*1.5,n.z);P(n.cx-n.r*1.5,n.cy+n.r*1.5,n.z);
+ const f=v=>v.toFixed(1);
+ return`<path d="M${f(bX-rx)},${f(tY)} L${f(bX-rx)},${f(bY)} A${f(rx)} ${f(ry)} 0 0 0 ${f(bX+rx)},${f(bY)} L${f(bX+rx)},${f(tY)} Z" fill="${mix(base,.2)}"/><ellipse cx="${f(tX)}" cy="${f(tY)}" rx="${f(rx)}" ry="${f(ry)}" fill="${base}"/><text x="${f(tX)}" y="${f(tY+4)}" text-anchor="middle" font-size="11" font-weight="700" class="gl">${esc(n.g)}</text>`;
+};
+
+const plateSvg=plates.sort((a,b)=>a.z-b.z).map(p=>{
+ const zt=p.z+p.h,f=[`var(--${p.c}-t)`,`var(--${p.c}-l)`,`var(--${p.c}-r)`];
+ return prism(p.x,p.y,p.w,p.d,p.z,p.h,f)
+  +ftext(p.x+.35,p.y+p.d-(p.s?1.3:.55),zt,p.t,{fs:p.big?13:11.5,fw:600,cls:p.warn?'warn':'',max:60})
+  +ftext(p.x+.35,p.y+p.d-.55,zt,p.s,{fs:11,cls:'sub',max:60});
+}).join('');
+
+const route=(a,b)=>{
+ if(!b)return a.stub!=null?[[a.cx,a.y+a.d+.2],[a.cx,a.stub]]:[[a.x+a.w+.2,a.cy],[a.x+a.w+1.8,a.cy]];
+ if(Math.abs(a.cy-b.cy)<.05){const s=Math.sign(b.cx-a.cx);return[[a.cx+s*a.w/2,a.cy],[b.cx-s*(b.w/2+.25),b.cy]]}
+ if(Math.abs(a.cx-b.cx)<.05){const s=Math.sign(b.cy-a.cy);return[[a.cx,a.cy+s*a.d/2],[b.cx,b.cy-s*(b.d/2+.25)]]}
+ const sx=Math.sign(b.cx-a.cx),sy=Math.sign(b.cy-a.cy);
+ // Labels sit in front of each block, so enter and leave through the side faces when there is room.
+ if(Math.abs(b.cx-a.cx)>(a.w+b.w)/2+1){const ax=a.cx+sx*a.w/2,bxe=b.cx-sx*(b.w/2+.25),mx=(ax+bxe)/2;return[[ax,a.cy],[mx,a.cy],[mx,b.cy],[bxe,b.cy]]}
+ if(Math.abs(b.cx-a.cx)<b.w/2)return[[a.cx,a.cy+sy*a.d/2],[a.cx,b.cy-sy*(b.d/2+.25)]];
+ return[[a.cx,a.cy+sy*a.d/2],[a.cx,b.cy],[b.cx-sx*(b.w/2+.25),b.cy]];
+};
+const edgeLabels=[],labelled=new Set();
+const edgeSvg=edges.map(e=>{
+ const a=N[e.from],b=e.to!=null?N[e.to]:null,z=Math.min(a.z,b?b.z:a.z)+.02;
+ const sp=route(a,b).map(p=>P(p[0],p[1],z));
+ let best=1,bl=0;
+ for(let i=1;i<sp.length;i++){const l=Math.hypot(sp[i][0]-sp[i-1][0],sp[i][1]-sp[i-1][1]);if(l>bl){bl=l;best=i}}
+ if(e.label&&!labelled.has(e.to+'|'+e.label)){labelled.add(e.to+'|'+e.label);const m=[(sp[best][0]+sp[best-1][0])/2,(sp[best][1]+sp[best-1][1])/2];edgeLabels.push(`<text x="${m[0].toFixed(1)}" y="${(m[1]-6).toFixed(1)}" text-anchor="middle" class="el${e.kind==='broken'?' warn':''}">${esc(e.label)}</text>`)}
+ return`<polyline points="${pts(sp)}" class="edge ${esc(e.kind)}" marker-end="url(#${e.kind==='broken'?'mr':'mk'})"/>`;
+}).join('');
+
+const nodeSvg=nodes.slice().sort((a,b)=>(a.cx+a.cy)-(b.cx+b.cy)).map(n=>{
+ const base=CAT[n.cat][0];
+ const body=n.shape==='cyl'?cylinder(n):prism(n.x,n.y,n.w,n.d,n.z,n.h,[base,mix(base,.18),mix(base,.34)])+ftext(n.cx,n.cy,n.top,n.g,{fs:n.g.length>3?9:12,anchor:1,fw:700,cls:'gl'});
+ const cls=['n',n.state==='stopped'&&'off',n.state==='missing'&&'ghost'].filter(Boolean).join(' ');
+ return`<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc((n.info.Type||n.type)+' '+n.label)}">${body}</g>`;
+}).join('');
+
+const labelSvg=nodes.filter(n=>n.stub==null).map(n=>{
+ const warn=n.warn||n.state==='missing',ly=n.y+n.d+.55;
+ return ftext(n.x,ly,n.z,n.label,{fs:11.5,fw:600,cls:warn?'warn':''})+ftext(n.x,ly+.75,n.z,n.sub,{fs:10.5,cls:warn?'warn':'sub'});
+}).join('');
+
+const svg=$('iso'),m=24;
+const body=plateSvg+edgeSvg+nodeSvg+labelSvg+edgeLabels.join('');
+svg.setAttribute('viewBox',[bx[0]-m,by[0]-m,bx[1]-bx[0]+2*m,by[1]-by[0]+2*m].map(v=>v.toFixed(0)).join(' '));
+svg.setAttribute('aria-label',M.alt||M.title);
+svg.innerHTML=`<defs><marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="ah"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="ahr"/></marker></defs>`+body;
+
+$('title').textContent=M.title;
+$('meta').textContent=M.meta||'';
+$('figs').innerHTML=(M.figures||[]).map(f=>`<div class="${f.hot?'hot':''}"><b>${esc(f.value)}</b><span>${esc(f.text)}</span></div>`).join('');
+$('findings').innerHTML=(M.findings||[]).map(f=>`<li><b>${f.severe?`<span class="sev">${esc(f.title)}</span>`:esc(f.title)}</b><p>${esc(f.body)}</p></li>`).join('');
+if(!(M.findings||[]).length)$('find-sec').hidden=true;
+$('bars').innerHTML=(M.coverage||[]).map(([t,d,n])=>`<div class="bar"><span>${esc(t)}</span><span class="t"><i style="width:${n?(d/n*100).toFixed(1):0}%"></i></span><span class="v">${esc(d)} / ${esc(n)}</span></div>`).join('');
+$('note').textContent=M.note||'';
+if(!(M.coverage||[]).length)$('cov-sec').hidden=true;
+$('footer').innerHTML=(M.footer||[]).map(p=>`<p>${esc(p)}</p>`).join('');
+const used=[...new Set(nodes.map(n=>n.cat))];
+$('keys').innerHTML=used.map(c=>`<span><i style="background:${CAT[c][0]}"></i>${CAT[c][1]}</span>`).join('')
+ +(nodes.some(n=>n.state==='stopped')?`<span><i style="background:${CAT.compute[0]};opacity:.5"></i>Stopped</span>`:'')
+ +(nodes.some(n=>n.state==='missing')?`<span><i style="border:1.5px dashed var(--acc);background:var(--acc-soft)"></i>Missing</span>`:'');
+
+const det=$('detail');
+const show=id=>{
+ const n=N[id];if(!n)return;
+ svg.querySelectorAll('.n.sel').forEach(g=>g.classList.remove('sel'));
+ svg.querySelector(`.n[data-id="${CSS.escape(id)}"]`)?.classList.add('sel');
+ det.innerHTML=`<h3>${esc(n.info.Name||n.label)}</h3><dl>${Object.entries(n.info).filter(([k])=>k!=='Name').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+};
+svg.addEventListener('click',e=>{const g=e.target.closest('.n');if(g)show(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest?.('.n');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(g.dataset.id)}});
+}
+</script>
+</body>
+</html>
