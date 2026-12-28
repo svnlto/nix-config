@@ -10,6 +10,7 @@ rec {
 
     vim = "nvim";
     cat = "bat -p";
+    md = "glow -p";
     tree = "tree -C";
 
     # User profiles, then root's for system generations (skipped where there is no system profile).

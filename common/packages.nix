@@ -36,6 +36,7 @@ rec {
     eza
     zoxide
     bat
+    glow
     nixfmt
     diff-so-fancy
     nerd-fonts.hack
