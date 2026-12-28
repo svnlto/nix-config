@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Per-box root setup for devbox, piped in by `just devbox-up` via
-# `container machine run --root`. Usage: bootstrap-root.sh <user>
-# Image-level packages live in the Containerfile; this does what must differ
+# Per-box root setup for devbox, run by `just devbox-up` via
+# `container machine run --root` or by `just devbox-up-remote` via sudo.
+# Usage: bootstrap-root.sh <user>
+# System packages live in the Containerfile / bootstrap-host.sh; this does what must differ
 # per box (host keys) or needs the running system (user groups, Nix daemon).
 set -euo pipefail
 
@@ -12,7 +13,10 @@ nix_installer_sha="8388dfd4d3c3a0c2dc79f764d453eafcc244255f47c93c1958f4775af22f0
 # Runs right after `container machine create`; logind (D-Bus) isn't up yet.
 systemctl is-system-running --wait >/dev/null || true
 ssh-keygen -A
-systemd-tmpfiles --create /usr/lib/tmpfiles.d/devbox-sshd.conf
+# Only the container image ships this; a real host's sshd unit owns /run/sshd.
+if [ -f /usr/lib/tmpfiles.d/devbox-sshd.conf ]; then
+  systemd-tmpfiles --create /usr/lib/tmpfiles.d/devbox-sshd.conf
+fi
 usermod -aG docker "$user"
 chsh -s /usr/bin/zsh "$user"
 # A user manager without a login, so home-manager timers (nix.gc) run.

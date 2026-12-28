@@ -1,4 +1,4 @@
-# Generic aarch64-linux Home Manager config for any Linux ARM64 environment (VMs, containers, cloud instances)
+# Generic Home Manager config for any Linux environment, ARM64 or x86_64 (VMs, containers, cloud instances)
 {
   pkgs,
   ...

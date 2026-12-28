@@ -55,6 +55,10 @@ Defined in `flake.nix`:
   push the ref first. No recipe deletes the box. Image and bootstrap
   scripts live in `systems/aarch64-darwin/devbox/`; the profile sets
   `HM_FLAKE_PROFILE=devbox` so `nixswitch` inside the box applies it
+- `devbox-x86` — the same profile on an existing x86 Ubuntu host.
+  `just devbox-up-remote <host> <ref>` sets it up over ssh (sudo on the
+  host); `just devbox-update <ref> <host>` applies changes. The host's
+  ssh `Host` entry is untracked, in `~/.ssh/config.local`
 
 Every macOS host shares `homebrew/common.nix` (baseline) + its own
 `homebrew/<host>.nix` (host-specific brews/casks).

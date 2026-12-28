@@ -159,13 +159,48 @@ devbox-up ref="main":
 
     echo "devbox ready. Next: herdr machine add devbox; then in the box: glab auth login, claude"
 
-# Apply pushed <ref> of this flake inside devbox; projects, logins and images stay
-devbox-update ref="main":
+# Set up devbox on an existing Ubuntu host you can already ssh into as a sudoer
+devbox-up-remote host ref="main":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=systems/aarch64-darwin/devbox
+    key="$HOME/.ssh/devbox_operator"
+    user=$(id -un)
+    flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
+
+    just _devbox-ref-pushed "{{ ref }}"
+    remote_user=$(ssh "{{ host }}" id -un)
+    [ "$remote_user" = "$user" ] \
+      || { echo "{{ host }} logs in as $remote_user; the profile is built for $user" >&2; exit 1; }
+    [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C devbox-operator -f "$key"
+
+    tmp=$(ssh "{{ host }}" mktemp -d)
+    ssh "{{ host }}" mkdir "$tmp/in"
+    scp -q "$dir/bootstrap-host.sh" "$dir/bootstrap-root.sh" "{{ host }}:$tmp/"
+    stage() { # <src> <name>: copy a rick file into the host's staging dir
+      if [ -f "$1" ]; then scp -q "$1" "{{ host }}:$tmp/in/$2"; fi
+    }
+    stage "$key.pub" operator.pub
+    stage "$HOME/.config/devbox/ssh_config.local" ssh_config.local
+    stage "$HOME/.gitconfig-local" gitconfig-local
+    stage "$HOME/.ssh/known_hosts" known_hosts
+
+    # Run from files, not stdin: sudo needs the tty for its password prompt.
+    ssh -t "{{ host }}" "sudo bash $tmp/bootstrap-host.sh && sudo bash $tmp/bootstrap-root.sh $user"
+    ssh "{{ host }}" DEVBOX_IN="$tmp/in" bash -s <"$dir/bootstrap-user.sh"
+    ssh "{{ host }}" bash -l -s "$flake_url" "{{ ref }}" <"$dir/apply-flake.sh"
+    ssh "{{ host }}" rm -r "$tmp"
+
+    echo "devbox ready on {{ host }}. Give its Host entry in ~/.ssh/config.local:"
+    echo "  IdentityFile ~/.ssh/devbox_operator, IdentitiesOnly yes, ForwardAgent yes"
+
+# Apply pushed <ref> of this flake inside devbox (or <host>); projects, logins and images stay
+devbox-update ref="main" host="devbox":
     #!/usr/bin/env bash
     set -euo pipefail
     flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
     just _devbox-ref-pushed "{{ ref }}"
-    ssh devbox bash -l -s "$flake_url" "{{ ref }}" <systems/aarch64-darwin/devbox/apply-flake.sh
+    ssh "{{ host }}" bash -l -s "$flake_url" "{{ ref }}" <systems/aarch64-darwin/devbox/apply-flake.sh
 
 # Boot devbox; `ssh devbox` refuses to start a stopped box on its own
 devbox-start:

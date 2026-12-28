@@ -1,6 +1,7 @@
-# devbox: the personal dev machine (Apple container machine on rick).
-# minimal-arm plus herdr, SSH and signing through the agent forwarded from
-# rick, and disk housekeeping for a sparse disk that only shrinks on fstrim.
+# devbox: the personal dev machine (Apple container machine on rick, or an
+# existing x86 Ubuntu host as devbox-x86). The minimal profile plus herdr, SSH
+# and signing through the agent forwarded from rick, and disk housekeeping for a
+# sparse disk that only shrinks on fstrim.
 {
   config,
   pkgs,
@@ -29,8 +30,9 @@ in
       "/nix/var/nix/profiles/default/bin"
     ];
 
-    # nixswitch and `just switch` read this to pick #devbox over #minimal-arm.
-    sessionVariables.HM_FLAKE_PROFILE = "devbox";
+    # nixswitch and `just switch` read this to pick the devbox profile over minimal.
+    sessionVariables.HM_FLAKE_PROFILE =
+      if pkgs.stdenv.hostPlatform.isx86_64 then "devbox-x86" else "devbox";
 
     file.".ssh/keys" = {
       source = ../../common/ssh/keys;

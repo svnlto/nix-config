@@ -220,6 +220,13 @@
           system = "aarch64-linux";
           extraModules = [ ./systems/aarch64-linux/devbox.nix ];
         };
+        # The same profile on an existing x86 Ubuntu host
+        # (`just devbox-up-remote`).
+        devbox-x86 = mkHomeManagerConfig {
+          username = defaultUsername;
+          system = "x86_64-linux";
+          extraModules = [ ./systems/aarch64-linux/devbox.nix ];
+        };
       };
 
       # `nix flake check` ignores darwin/home configurations, so expose each
@@ -228,7 +235,10 @@
         aarch64-darwin = nixpkgs.lib.mapAttrs (
           _: host: host.config.system.build.toplevel
         ) self.darwinConfigurations;
-        x86_64-linux.minimal-x86 = self.homeConfigurations.minimal-x86.activationPackage;
+        x86_64-linux = {
+          minimal-x86 = self.homeConfigurations.minimal-x86.activationPackage;
+          devbox-x86 = self.homeConfigurations.devbox-x86.activationPackage;
+        };
         aarch64-linux = {
           minimal-arm = self.homeConfigurations.minimal-arm.activationPackage;
           devbox = self.homeConfigurations.devbox.activationPackage;
