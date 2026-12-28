@@ -40,6 +40,7 @@ _:
       # Development & Terminal
       "orchard"
       "ghostty"
+      "rex-app"
       "claude" # desktop
       "claude-code"
       "claude-devtools"
@@ -51,7 +52,7 @@ _:
       # Media & Entertainment
       "vlc"
       "betterdisplay"
-      "spotify"
+      "tidal"
       "zwift"
 
       # Networking & Virtualization
