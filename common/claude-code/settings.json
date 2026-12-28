@@ -159,5 +159,12 @@
   "voiceEnabled": false,
   "feedbackSurveyState": {
     "lastShownTime": 1754125509075
+  },
+  "pluginConfigs": {
+    "cache-tax@claude-code-mods": {
+      "options": {
+        "display": "status"
+      }
+    }
   }
 }
