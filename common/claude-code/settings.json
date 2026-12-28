@@ -12,7 +12,11 @@
     "MCP_TIMEOUT": "60000",
     "NIX_CONFIG": "experimental-features = nix-command flakes"
   },
-  "includeCoAuthoredBy": false,
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
     "allow": [
       "Bash(git status:*)",
@@ -49,7 +53,7 @@
     "defaultMode": "auto",
     "additionalDirectories": []
   },
-  "model": "opus",
+  "model": "fable",
   "enableAllProjectMcpServers": false,
   "skillOverrides": {
     "adhd": "off"
@@ -63,6 +67,15 @@
             "type": "command",
             "command": "bash ~/.claude/hooks/herdr-agent-state.sh session",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
