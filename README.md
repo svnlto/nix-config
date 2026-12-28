@@ -86,7 +86,7 @@ systems/
 - **Shared-first**: All cross-platform config lives in `common/`,
   platform dirs are minimal
 - **Hybrid package management**: Nix for CLI tools, Homebrew for macOS GUI apps
-- **Catppuccin Latte/Mocha**: Follows macOS light/dark across Ghostty, herdr,
+- **Catppuccin Latte/Mocha**: Follows macOS light/dark across Ghostty,
   Neovim and the prompt
 - **Pre-commit hooks**: nixfmt, statix, deadnix, flake-check
 - **1Password SSH**: Agent integration for key management

@@ -17,10 +17,10 @@ Located in `common/claude-code/`, managed via `default.nix`:
   flake inputs plus local `skills/`, auto-invoked by description match
 - **Global CLAUDE.md**: user preferences (writable out-of-store symlink)
 
-Upstream skill and herdr-plugin sources are `flake = false` inputs
-(`cc-*`, `herdr-plugin-*` in `flake.nix`), so their revs and hashes live
-in `flake.lock` and bump via `nix flake update` / Renovate rather than
-drifting as inline `fetchFromGitHub` pins. The one exception: global MCP
+Upstream skill sources are `flake = false` inputs (`cc-*` in
+`flake.nix`), so their revs and hashes live in `flake.lock` and bump via
+`nix flake update` / Renovate rather than drifting as inline
+`fetchFromGitHub` pins. The one exception: global MCP
 servers are jq-deep-merged into `~/.claude.json` by the
 `claudeUserMcpServers` activation script, since Claude Code reads global
 MCP definitions only from that file's top-level `mcpServers` key, never

@@ -6,7 +6,6 @@ _:
     brews = [
       "mas"
       "pre-commit"
-      "herdr"
       "container"
       "mole"
     ];

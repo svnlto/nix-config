@@ -43,7 +43,6 @@ Verify every claim before reporting:
 | `ghostty` | `ghostty +version` | `ghostty +show-config --default` | `ghostty-org/ghostty` |
 | `lazygit` | `lazygit --version` | `lazygit -c` | `jesseduffield/lazygit` |
 | `k9s` | `k9s version` | — | `derailed/k9s` |
-| `herdr` | `herdr --version` | — | `ogulcancelik/herdr` |
 | `neovim` | `nvim --version` | — | `neovim/neovim` |
 | `gh-dash` | `gh extension list` | — | `dlvhdr/gh-dash` |
 | `pi` | `pi --version` | — | `earendil-works/pi` |

@@ -24,12 +24,6 @@
       url = "github:antonbabenko/terraform-skill";
       flake = false;
     };
-    # A flake (not flake=false): the devbox profile builds herdr from it, and
-    # common/claude-code still reads its source tree as a path.
-    cc-herdr = {
-      url = "github:ogulcancelik/herdr";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     cc-elements-of-style = {
       url = "github:obra/the-elements-of-style";
       flake = false;
@@ -40,21 +34,6 @@
     };
     cc-splunk-agent-skills = {
       url = "github:splunk/splunk-agent-skills";
-      flake = false;
-    };
-
-    # Herdr plugin sources. flake=false: consumed by common/herdr/plugins.nix
-    # and pinned in flake.lock like the skill inputs above.
-    herdr-plugin-jj-workspace = {
-      url = "github:NathanFlurry/herdr-plugin-jj-workspace";
-      flake = false;
-    };
-    herdr-plugin-jj-status = {
-      url = "github:mroth/herdr-jj-status";
-      flake = false;
-    };
-    herdr-plugin-muster = {
-      url = "github:marcoskichel/herdr-muster";
       flake = false;
     };
   };
@@ -178,8 +157,6 @@
           extraModules = [
             ./systems/aarch64-darwin/homebrew/personal.nix
             ./systems/aarch64-darwin/vm-host.nix
-            # herdr itself is a rick-only brew (homebrew/personal.nix).
-            { home-manager.sharedModules = [ ./common/herdr ]; }
             # Jetify devbox CLI: the one dev tool rick keeps outside the devbox machine.
             (
               { pkgs, ... }:

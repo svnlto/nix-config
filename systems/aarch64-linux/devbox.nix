@@ -5,7 +5,6 @@
   config,
   pkgs,
   lib,
-  inputs,
   ...
 }:
 
@@ -13,12 +12,9 @@ let
   sharedZsh = import ../../common/zsh/shared.nix;
 in
 {
-  imports = [ ../../common/herdr ];
-
   home = {
     # claude-code and pre-commit come from Homebrew on rick.
     packages = [
-      inputs.cc-herdr.packages.${pkgs.stdenv.hostPlatform.system}.herdr
       pkgs.claude-code
       pkgs.pre-commit
     ];

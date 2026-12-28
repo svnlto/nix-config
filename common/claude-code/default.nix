@@ -23,14 +23,12 @@ let
   );
   # Skill sources are flake inputs (flake=false) so rev + hash live in flake.lock.
   terraform-skill-repo = inputs.cc-terraform-skill;
-  herdr-repo = inputs.cc-herdr;
   elements-of-style-repo = inputs.cc-elements-of-style;
   tui-design-repo = inputs.cc-tui-design;
   splunk-agent-skills-repo = inputs.cc-splunk-agent-skills;
   selectedSkills = pkgs.runCommand "claude-skills" { } ''
     mkdir -p $out
     cp -r ${terraform-skill-repo}/skills/terraform-skill $out/
-    cp -r ${herdr-repo}/skills/herdr $out/
     cp -r ${elements-of-style-repo}/skills/writing-clearly-and-concisely $out/
     cp -r ${tui-design-repo}/plugins/tui-design/skills/tui-design $out/
     cp -r ${splunk-agent-skills-repo}/skills/* $out/
@@ -42,8 +40,6 @@ in
     # Out-of-store symlinks keep these writable at runtime and editable without a switch.
     ".claude/settings.json".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/common/claude-code/settings.json";
-
-    ".claude/hooks/herdr-agent-state.sh".source = ./hooks/herdr-agent-state.sh;
 
     ".claude/hooks/block-destructive.sh".source = ./hooks/block-destructive.sh;
 

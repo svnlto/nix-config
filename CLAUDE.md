@@ -131,9 +131,8 @@ Prose wraps at 80 chars (MD013); tables and code blocks are exempt.
 ## Extending a host
 
 Both builders take `extraModules` for host-specific additions: darwin
-modules for `mkDarwinSystem` (rick adds `vm-host.nix`, and herdr via
-`home-manager.sharedModules`), home-manager modules for
-`mkHomeManagerConfig`. `common/profiles/` holds only shared assets
+modules for `mkDarwinSystem` (rick adds `vm-host.nix`), home-manager
+modules for `mkHomeManagerConfig`. `common/profiles/` holds only shared assets
 (the wallpaper), not modules.
 
 ## Troubleshooting
