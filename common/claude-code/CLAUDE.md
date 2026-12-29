@@ -48,6 +48,13 @@ plugin hook injects the full ruleset each session. If it is not in
 context, fall back to: no filler, no hedging, no pleasantries; keep
 articles and full sentences. Code, commits, and PRs: write normally.
 
+## File Paths
+
+Write every file path in replies as a full absolute path
+(`/home/me/proj/notes.md`, never `notes.md` or `./notes.md`), including
+files you created or edited. Rex only links absolute paths, so a
+relative one cannot be clicked to download from a remote host.
+
 ## Agent Dispatch
 
 - Prefer a skill-bound agent in `~/.claude/agents/` over `general-purpose`
