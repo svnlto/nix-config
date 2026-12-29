@@ -12,6 +12,8 @@ let
   sharedZsh = import ../../common/zsh/shared.nix;
 in
 {
+  imports = [ ../../common/rex ];
+
   home = {
     # claude-code and pre-commit come from Homebrew on rick.
     packages = [

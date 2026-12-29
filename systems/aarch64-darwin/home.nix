@@ -20,6 +20,7 @@ in
     ../../common/home-manager-base.nix
     ../../common/git
     ../../common/ssh
+    ../../common/rex
   ];
 
   home = {
