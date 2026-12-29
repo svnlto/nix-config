@@ -34,8 +34,36 @@ let
     cp -r ${splunk-agent-skills-repo}/skills/* $out/
     cp -r ${./skills}/* $out/
   '';
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+  themeJson =
+    base:
+    pkgs.writeText "claude-theme-${base}.json" (
+      builtins.toJSON {
+        name = "System";
+        inherit base;
+      }
+    );
+  # Claude Code's "auto" theme cannot pick the ANSI variant for dark, so rewrite the live-reloaded theme file instead.
+  syncTheme = pkgs.writeShellScript "claude-sync-theme" ''
+    themes="$HOME/.claude/themes"
+    if [ "$DARKMODE" = 1 ]; then src=${themeJson "dark-ansi"}; else src=${themeJson "light"}; fi
+    mkdir -p "$themes"
+    install -m 644 "$src" "$themes/.system.tmp" && mv -f "$themes/.system.tmp" "$themes/system.json"
+  '';
 in
 {
+  launchd.agents.claude-theme = lib.mkIf isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        (lib.getExe pkgs.dark-mode-notify)
+        "${syncTheme}"
+      ];
+      RunAtLoad = true;
+      KeepAlive = true;
+    };
+  };
+
   home.file = {
     # Out-of-store symlinks keep these writable at runtime and editable without a switch.
     ".claude/settings.json".source =
@@ -61,8 +89,10 @@ in
 
     ".claude/.keep".text = "";
 
+    ".claude/themes/system.json" = lib.mkIf isLinux { source = themeJson "dark-ansi"; };
+
     # Owner's skill context files (vault path, team roles, house style) live in the private vault.
-    ".claude/context" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && username == "svenlito") {
+    ".claude/context" = lib.mkIf (isDarwin && username == "svenlito") {
       source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/obsidian-vault/Meta/claude-context";
     };
   };
@@ -83,7 +113,7 @@ in
     '';
 
     # Granted via settings.local.json so the committed settings.json stays host-agnostic.
-    claudeVaultDir = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && username == "svenlito") (
+    claudeVaultDir = lib.mkIf (isDarwin && username == "svenlito") (
       config.lib.dag.entryAfter [ "writeBoundary" ] ''
         settingsLocal="${config.home.homeDirectory}/.claude/settings.local.json"
         vault="${config.home.homeDirectory}/obsidian-vault"
