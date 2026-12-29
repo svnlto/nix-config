@@ -7,7 +7,6 @@ in
 {
   imports = [
     ./neovim
-    ./ghostty
     ./lazygit
     ./k9s
     ./gh-dash

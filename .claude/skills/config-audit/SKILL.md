@@ -40,7 +40,6 @@ Verify every claim before reporting:
 
 | Dir | Version cmd | Dump cmd | Repo |
 |-----|-------------|----------|------|
-| `ghostty` | `ghostty +version` | `ghostty +show-config --default` | `ghostty-org/ghostty` |
 | `lazygit` | `lazygit --version` | `lazygit -c` | `jesseduffield/lazygit` |
 | `k9s` | `k9s version` | — | `derailed/k9s` |
 | `neovim` | `nvim --version` | — | `neovim/neovim` |

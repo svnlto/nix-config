@@ -9,7 +9,6 @@
 
   history = {
     shellHistorySize = 50000;
-    scrollbackBytes = 10000000; # bytes
   };
 
   cleanup = {

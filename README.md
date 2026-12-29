@@ -50,7 +50,7 @@ common/
   programs/default.nix       # Shared programs (direnv, gh, zsh)
   claude-code/               # Claude Code settings, hooks, commands, skills
   neovim/ zsh/ git/ ssh/     # Tool configurations
-  ghostty/ lazygit/          # Terminal configs (ghostty macOS-only)
+  rex/ lazygit/              # Terminal configs
   profiles/                  # Shared assets (wallpaper)
 systems/
   aarch64-darwin/            # macOS: homebrew, defaults, dock
@@ -86,7 +86,7 @@ systems/
 - **Shared-first**: All cross-platform config lives in `common/`,
   platform dirs are minimal
 - **Hybrid package management**: Nix for CLI tools, Homebrew for macOS GUI apps
-- **Catppuccin Latte/Mocha**: Follows macOS light/dark across Ghostty,
+- **Catppuccin Latte/Mocha**: Follows macOS light/dark across
   Neovim and the prompt
 - **Pre-commit hooks**: nixfmt, statix, deadnix, flake-check
 - **1Password SSH**: Agent integration for key management

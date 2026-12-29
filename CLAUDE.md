@@ -79,6 +79,11 @@ own pkgs) — add it in both places if you change how pkgs is constructed.
 
 The current list is `freshTools` in that file.
 
+### Terminal
+
+Rex is the terminal: `rex-app` cask in `homebrew/personal.nix`, config in
+`common/rex/`. Its light/dark themes are set in the app, not in Nix.
+
 ## Package Management
 
 - **Shared packages**: `common/packages.nix` — `corePackages` on every
@@ -120,13 +125,11 @@ Prose wraps at 80 chars (MD013); tables and code blocks are exempt.
    controls backward compat, update only after migration guides
 8. **Imports can't depend on pkgs** — use `lib.mkIf` inside
    modules, not `lib.optionals` in import lists (infinite recursion)
-9. **Ghostty is macOS-only** — guarded with
-   `lib.mkIf (!pkgs.stdenv.hostPlatform.isLinux)` in `common/ghostty/default.nix`
-10. **`/etc/static` must be a symlink** — if it is ever a real
-    directory, activation nests a link inside it, links nothing into
-    `/etc` and still exits 0 (no `nix.conf`, stock `/etc/zshrc`).
-    Check `ls -la /etc/static` and `nix store info` (`Trusted: 1`)
-    when system settings seem ignored, especially after macOS upgrades
+9. **`/etc/static` must be a symlink** — if it is ever a real
+   directory, activation nests a link inside it, links nothing into
+   `/etc` and still exits 0 (no `nix.conf`, stock `/etc/zshrc`).
+   Check `ls -la /etc/static` and `nix store info` (`Trusted: 1`)
+   when system settings seem ignored, especially after macOS upgrades
 
 ## Extending a host
 

@@ -38,7 +38,6 @@ _:
 
       # Development & Terminal
       "orchard"
-      "ghostty"
       "rex-app"
       "claude" # desktop
       "claude-code"

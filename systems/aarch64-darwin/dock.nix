@@ -9,7 +9,7 @@ let
   dockutil = lib.getExe pkgs.dockutil;
 
   dockApps = [
-    "/Applications/Ghostty.app"
+    "/Applications/Rex.app"
     "/Applications/Dia.app"
     "/Applications/Claude.app"
     "/Applications/Obsidian.app"
