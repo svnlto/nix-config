@@ -34,6 +34,7 @@ let
   gatewayAddress = "198.18.0.1";
   gatewayDnsPort = "15353";
   resolverMarker = "# corp-gateway (nix-darwin)";
+  resolverReloadKey = "State:/Network/Service/corp-resolver-reload/DNS";
 
   # Resolves morty's current IP and holds open a SOCKS proxy on :1080. Waits for
   # the VM to boot + sshd to accept before launching ssh, so a transient empty IP
@@ -320,6 +321,10 @@ in
     for host in $(${readForwardHosts} | cut -d: -f1 | sort -u); do
       printf '%s\nnameserver 127.0.0.1\nport ${gatewayDnsPort}\n' '${resolverMarker}' > "/etc/resolver/$host"
     done
+    # configd ignores new /etc/resolver files until its DNS config is rebuilt; a throwaway service DNS key forces that.
+    printf 'd.init\nd.add ServerAddresses * 127.0.0.1\nd.add SupplementalMatchDomains * resolver-reload.invalid\nset %s\n' '${resolverReloadKey}' | scutil || true
+    sleep 2
+    printf 'remove %s\n' '${resolverReloadKey}' | scutil || true
     dscacheutil -flushcache
     killall -HUP mDNSResponder || true
   '';
