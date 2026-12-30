@@ -1,6 +1,16 @@
 rex.set("resume.trust.claude.dir", { "~/src", "~/Projects", "~/.config/nix", "~/obsidian-vault" })
 rex.set("resume.trust.claude.flags.--dangerously-skip-permissions", "drop")
 
+-- Nvim reports nothing to Rex; LazyVim's persistence.nvim saves a session per directory on exit.
+rex.set("resume.trust.nvim", {
+  command = { "nvim" },
+  -- A restored nvim runs with -c, so the flag has to be listed or it is not resumed a second time.
+  flags   = { ["-c"] = { "drop", values = 1 } },
+  detect  = true,
+  run     = { "nvim", "-c", "lua require('persistence').load()" },
+})
+rex.set("resume.trust.nvim_file", { command = { "nvim", rex.match.any }, detect = true })
+
 local PREFIX = "ctrl+a"
 
 local prefixed = {
