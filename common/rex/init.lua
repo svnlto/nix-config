@@ -13,6 +13,12 @@ rex.set("resume.trust.nvim_file", { command = { "nvim", rex.match.any }, detect 
 
 local TERMINAL = "com.superlogical.terminal"
 
+local function focused_cwd(ctx)
+  -- The terminal's pwd method reports nothing with this shell setup; its foreground process does.
+  local process = rex.block.call(TERMINAL, "process", { block_id = ctx.block_id })
+  return process and process.foreground and process.foreground.cwd
+end
+
 rex.action{
   name        = "worktree",
   title       = "Open Worktree with Claude",
@@ -33,9 +39,7 @@ rex.action{
     if branch ~= "" and not branch:match("^[%w][%w._/-]*$") then
       error("not a branch name: " .. branch, 0)
     end
-    -- The terminal's pwd method reports nothing with this shell setup; its foreground process does.
-    local process = rex.block.call(TERMINAL, "process", { block_id = ctx.block_id })
-    local cwd = process and process.foreground and process.foreground.cwd
+    local cwd = focused_cwd(ctx)
     if not cwd then
       error("focused pane reports no directory", 0)
     end
@@ -56,6 +60,28 @@ rex.action{
   end,
 }
 
+rex.action{
+  name        = "split_tab",
+  title       = "New Split Tab",
+  description = "Open a new tab with two shells side by side, in the focused pane's directory.",
+  run         = function(ctx)
+    local shell = rex.layout.block{
+      flavor  = TERMINAL .. ".shell",
+      options = { cwd = focused_cwd(ctx) },
+    }
+    local window, window_err = rex.session.new_window{
+      layout = rex.layout.horizontal(0.5, shell, shell),
+    }
+    if not window then
+      error(window_err, 0)
+    end
+    return { window_id = window.window_id }
+  end,
+}
+
+-- Replaces the client's own shortcut for a single-pane tab.
+rex.bind("cmd+t", "split_tab")
+
 local PREFIX = "ctrl+a"
 
 local prefixed = {
@@ -70,7 +96,7 @@ local prefixed = {
   { "x",         "pane.close" },
   { "z",         "pane.zoom" },
   { "shift+p",   "pane.rename" },
-  { "c",         "client.tab.new" },
+  { "c",         "split_tab" },
   { "n",         "client.tab.next" },
   { "p",         "client.tab.previous" },
   { "shift+x",   "client.tab.close" },
