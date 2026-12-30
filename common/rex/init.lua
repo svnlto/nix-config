@@ -11,6 +11,51 @@ rex.set("resume.trust.nvim", {
 })
 rex.set("resume.trust.nvim_file", { command = { "nvim", rex.match.any }, detect = true })
 
+local TERMINAL = "com.superlogical.terminal"
+
+rex.action{
+  name        = "worktree",
+  title       = "Open Worktree with Claude",
+  description = "Start Claude in a new worktrunk worktree, or in one picked from the list, in a new tab.",
+  args        = { branch = "string?" },
+  run         = function(ctx, args)
+    local branch, why = args.branch, nil
+    if branch == nil then
+      branch, why = rex.ui.input{
+        title       = "Worktree branch",
+        placeholder = "new branch, or empty to pick a worktree",
+      }
+    end
+    if branch == nil then
+      if why == "cancelled" then return end
+      error("no branch: " .. tostring(why), 0)
+    end
+    if branch ~= "" and not branch:match("^[%w][%w._/-]*$") then
+      error("not a branch name: " .. branch, 0)
+    end
+    -- The terminal's pwd method reports nothing with this shell setup; its foreground process does.
+    local process = rex.block.call(TERMINAL, "process", { block_id = ctx.block_id })
+    local cwd = process and process.foreground and process.foreground.cwd
+    if not cwd then
+      error("focused pane reports no directory", 0)
+    end
+    local command = branch == "" and "wt switch -x claude"
+      or "wt switch --create " .. branch .. " -x claude"
+    local window, window_err = rex.session.new_window{
+      window_label = branch == "" and "worktree" or branch,
+      layout       = rex.layout.block{
+        flavor  = TERMINAL .. ".shell",
+        -- Typed into a shell instead of run as the tab's command, so the tab outlives Claude.
+        options = { cwd = cwd, initial_input = command .. "\r" },
+      },
+    }
+    if not window then
+      error(window_err, 0)
+    end
+    return { window_id = window.window_id }
+  end,
+}
+
 local PREFIX = "ctrl+a"
 
 local prefixed = {
@@ -31,6 +76,7 @@ local prefixed = {
   { "shift+x",   "client.tab.close" },
   { "shift+t",   "client.tab.rename" },
   { "w",         "session.switch" },
+  { "shift+w",   "worktree" },
   { "g",         "pane.go_to" },
   { "b",         "client.sidebar.toggle" },
   { "r",         "client.mode.enter", { name = "resize" } },
