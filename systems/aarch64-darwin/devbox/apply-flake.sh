@@ -19,9 +19,15 @@ run() {
 }
 
 if [ -d "$flake_dir/.git" ]; then
+  # Home-manager links files such as Claude's settings.json live from this checkout, so a merge must never leave conflict markers in it.
+  if ! git -C "$flake_dir" diff --quiet HEAD; then
+    echo "$flake_dir has uncommitted changes; commit, stash or restore them, then rerun:" >&2
+    git -C "$flake_dir" status --short --untracked-files=no >&2
+    exit 1
+  fi
   run git -C "$flake_dir" fetch origin "$ref"
   run git -C "$flake_dir" checkout "$ref"
-  run git -C "$flake_dir" merge --ff-only --autostash FETCH_HEAD
+  run git -C "$flake_dir" merge --ff-only FETCH_HEAD
 else
   run git clone --branch "$ref" "$flake_url" "$flake_dir"
 fi
