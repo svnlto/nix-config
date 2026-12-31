@@ -11,7 +11,6 @@ let
   dockApps = [
     "/Applications/Rex.app"
     "/Applications/Dia.app"
-    "/Applications/Claude.app"
     "/Applications/Obsidian.app"
     "/Applications/Granola.app"
   ];

@@ -39,7 +39,6 @@ _:
       # Development & Terminal
       "orchard"
       "rex-app"
-      "claude" # desktop
       "claude-code"
       "claude-devtools"
 
