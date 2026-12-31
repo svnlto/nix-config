@@ -125,12 +125,6 @@
         "repo": "rhuss/cc-rhuss-marketplace"
       }
     },
-    "gitlab-mr-pane": {
-      "source": {
-        "source": "github",
-        "repo": "svnlto/claude-desktop-gitlab-mr-pane"
-      }
-    },
     "claude-code-mods": {
       "source": {
         "source": "github",
