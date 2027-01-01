@@ -21,3 +21,9 @@ builtins.listToAttrs (
     value = unstable.${name};
   }) freshTools
 )
+// {
+  # The wheel is named specify-cli, which nixpkgs' metadata check rejects for a package called spec-kit.
+  spec-kit = unstable.spec-kit.overridePythonAttrs (_: {
+    dontCheckPythonMetadata = true;
+  });
+}
