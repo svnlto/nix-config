@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Applies <ref> of this flake's devbox profile (devbox-x86 on x86) inside the
-# box: clone or fast-forward ~/.config/nix, build, activate. Piped in by
+# box: clone or fast-forward ~/.config/nix, build, activate. Then installs
+# Claude Code, or updates it to the newest release. Piped in by
 # `just devbox-up-remote` (first install) and `just devbox-update`.
 # Usage: apply-flake.sh <flake-url> <ref>
 # DEVBOX_DRY_RUN=1 prints network/build steps instead of running them.
@@ -37,3 +38,10 @@ fi
 run nix --extra-experimental-features 'nix-command flakes' build \
   "$flake_dir#homeConfigurations.$profile.activationPackage" -o "$HOME/.cache/devbox-hm"
 run env HOME_MANAGER_BACKUP_EXT=pre-devbox "$HOME/.cache/devbox-hm/activate"
+
+# Anthropic's installer, not a Nix package: the version is not tied to the pinned nixpkgs.
+if [ -x "$HOME/.local/bin/claude" ]; then
+  run "$HOME/.local/bin/claude" update
+else
+  run bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
+fi

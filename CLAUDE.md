@@ -53,8 +53,9 @@ Defined in `flake.nix`:
   `just devbox-up-remote <host> <ref>` sets a host up over ssh (sudo on
   the host), including Tailscale and a Rex server;
   `just devbox-update <ref> [host]` applies config changes in place
-  (projects, logins and images stay). Both pull the flake from origin, so
-  push the ref first. `just devbox-host [host]` re-applies only the
+  (projects, logins and images stay) and updates Claude Code, which comes
+  from Anthropic's installer there, not from Nix. Both pull the flake from
+  origin, so push the ref first. `just devbox-host [host]` re-applies only the
   root-level setup (apt packages, kernel, ssh and sudo settings) from the
   local checkout. `just devbox-screens [action] [host]` runs the pinned
   third-party t3os-adopt for the agent screens (VNC, desktop MCP); its

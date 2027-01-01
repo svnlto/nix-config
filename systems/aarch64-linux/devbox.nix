@@ -15,13 +15,9 @@ in
   imports = [ ../../common/rex ];
 
   home = {
-    # claude-code and pre-commit come from Homebrew on rick.
-    packages = [
-      # The stock wrapper puts Nix's alsa-lib on LD_LIBRARY_PATH for voice input. Every
-      # program Claude starts inherits that, and the system Chrome crashes on it.
-      (pkgs.claude-code.override { alsa-lib = pkgs.emptyDirectory; })
-      pkgs.pre-commit
-    ];
+    # pre-commit comes from Homebrew on rick. Claude Code is not a Nix package
+    # here: apply-flake.sh installs and updates Anthropic's own build.
+    packages = [ pkgs.pre-commit ];
 
     # Nix adds these only for login shells; `ssh devbox <cmd>` runs a plain zsh.
     sessionPath = [
