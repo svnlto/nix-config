@@ -89,6 +89,11 @@ The current list is `freshTools` in that file.
 Rex is the terminal: `rex-app` cask in `homebrew/personal.nix`, config in
 `common/rex/`. Its light/dark themes are set in the app, not in Nix.
 
+"Glance at…" in Rex's palette on the Macs shows devbox's main agent screen
+in a pane. It is the third-party rex-glance, pinned as a flake input and
+built in the fresh-tools overlay with `common/rex/glance-no-login.patch`;
+the devbox profile's `glance-screen` user service serves the screen to it.
+
 ## Package Management
 
 - **Shared packages**: `common/packages.nix` — `corePackages` on every

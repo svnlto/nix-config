@@ -129,6 +129,14 @@ for key, direction in pairs(resize) do
   rex.bind("resize/" .. key, "pane.resize", { direction = direction })
 end
 
+-- Glance at…: another machine's screen in a pane. The module is installed on the Macs only.
+local has_glance, glance = pcall(require, "glance")
+if has_glance then
+  glance.setup{ machines = { "devbox" } }
+elseif not tostring(glance):find("module '?glance'? not found") then
+  error(glance, 0)
+end
+
 -- Host-private actions live in an untracked local.lua beside this file.
 local ok, err = pcall(require, "local")
 if not ok and not tostring(err):find("module '?local'? not found") then

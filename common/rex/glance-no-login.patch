@@ -1,0 +1,67 @@
+--- a/rfb.go
++++ b/rfb.go
+@@ -81,6 +81,9 @@
+ 	return binary.BigEndian.Uint32(b), nil
+ }
+
++// errNoPassword is a server that wants a login when no password was given.
++var errNoPassword = errors.New("the server wants a password")
++
+ // handshake runs the opening of a session: version, login, and init. It
+ // leaves the connection set to 32-bit true colour with our encodings.
+ func handshake(rw io.ReadWriteCloser, user, password string) (*rfbConn, error) {
+@@ -111,17 +114,19 @@
+ 		return nil, err
+ 	}
+ 	switch {
+-	case hasByte(types, 30):
++	case hasByte(types, 30) && password != "":
+ 		if _, err := rw.Write([]byte{30}); err != nil {
+ 			return nil, err
+ 		}
+ 		if err := c.ardLogin(user, password); err != nil {
+ 			return nil, err
+ 		}
+-	case hasByte(types, 1) && password == "":
++	case hasByte(types, 1):
+ 		if _, err := rw.Write([]byte{1}); err != nil {
+ 			return nil, err
+ 		}
++	case hasByte(types, 30):
++		return nil, errNoPassword
+ 	default:
+ 		return nil, fmt.Errorf("the server offers no login rex-glance speaks (types %v; it needs 30, Apple Remote Desktop)", types)
+ 	}
+--- a/look.go
++++ b/look.go
+@@ -213,15 +213,27 @@
+ 		}
+ 	}
+
+-	pw, fromKeychain, save, err := password(*userName, host, *ask)
+-	if err != nil {
+-		return err
++	pw, fromKeychain, save := "", false, false
++	if !*ask {
++		pw = keychainGet(*userName, host)
++		fromKeychain = pw != ""
+ 	}
+ 	conn, err := dial(host, *port)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	c, err := handshake(conn, *userName, pw)
++	if errors.Is(err, errNoPassword) {
++		// Asked only now, so a screen with no login opens without a prompt.
++		conn.Close()
++		if pw, _, save, err = password(*userName, host, true); err != nil {
++			return err
++		}
++		if conn, err = dial(host, *port); err != nil {
++			return err
++		}
++		c, err = handshake(conn, *userName, pw)
++	}
+ 	if err != nil && errors.Is(err, io.EOF) {
+ 		// macOS Screen Sharing hangs up on a new viewer for a few seconds
+ 		// after the last one leaves. Wait it out once.

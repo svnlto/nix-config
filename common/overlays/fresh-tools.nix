@@ -26,4 +26,15 @@ builtins.listToAttrs (
   spec-kit = unstable.spec-kit.overridePythonAttrs (_: {
     dontCheckPythonMetadata = true;
   });
+
+  # Built here because it needs a newer Go than stable nixpkgs has.
+  rex-glance = unstable.buildGoModule {
+    pname = "rex-glance";
+    version = inputs.rex-glance.shortRev;
+    src = inputs.rex-glance;
+    vendorHash = "sha256-5NFjKo59hfV0Y+2pQ+1URJHrIZu6DsuABrA93Q3v7gY=";
+    # Upstream asks for a password before it connects; the devbox screen is served without one.
+    patches = [ ../rex/glance-no-login.patch ];
+    meta.mainProgram = "rex-glance";
+  };
 }

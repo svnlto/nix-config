@@ -36,6 +36,13 @@
       url = "github:splunk/splunk-agent-skills";
       flake = false;
     };
+
+    # Shows another machine's screen in a Rex pane. flake=false: built in
+    # common/overlays/fresh-tools.nix.
+    rex-glance = {
+      url = "github:travelingflwr/rex-glance";
+      flake = false;
+    };
   };
 
   outputs =

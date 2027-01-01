@@ -138,6 +138,22 @@
         "type": "github"
       }
     },
+    "rex-glance": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798725355,
+        "narHash": "sha256-e0xc2Nypw5W1T2kPN24r5zLmp+WNaFMMC3OAl9VK97M=",
+        "owner": "travelingflwr",
+        "repo": "rex-glance",
+        "rev": "84e9cefeac271f0342c4d3c57f30a1a5bbac0ab9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "travelingflwr",
+        "repo": "rex-glance",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "cc-elements-of-style": "cc-elements-of-style",
@@ -147,7 +163,8 @@
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-unstable": "nixpkgs-unstable"
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "rex-glance": "rex-glance"
       }
     }
   },

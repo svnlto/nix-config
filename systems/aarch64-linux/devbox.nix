@@ -67,6 +67,24 @@ in
     zsh.shellAliases.nix-clean = lib.mkForce "${sharedZsh.aliases.nix-clean} && docker system prune -f";
   };
 
+  # rex-glance on rick cannot use the password login of the t3os main screen, so
+  # this serves that screen a second time without one, to this host only.
+  systemd.user.services.glance-screen = {
+    Unit = {
+      Description = "The main agent screen for rex-glance (x11vnc on localhost:5900)";
+      After = [ "t3os-display.service" ];
+      PartOf = [ "t3os-display.service" ];
+    };
+    Service = {
+      ExecStart = "${lib.getExe pkgs.x11vnc} -display :99 -localhost -rfbport 5900 -nopw -shared -forever -quiet";
+      # The display unit counts as started before its X server is up.
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    # Not default.target: a host without the t3os screens has nothing to serve.
+    Install.WantedBy = [ "t3os-display.service" ];
+  };
+
   nix.gc = {
     automatic = true;
     dates = "weekly";
