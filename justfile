@@ -156,6 +156,20 @@ devbox-up-remote host ref="main":
     echo "  IdentityFile ~/.ssh/devbox_operator, IdentitiesOnly yes, ForwardAgent yes"
     echo "Next on the host: sudo tailscale up, glab auth login, claude"
 
+# Re-apply the root-level setup (packages, kernel, ssh and sudo settings) on devbox (or <host>)
+devbox-host host="devbox":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=systems/aarch64-darwin/devbox
+    tmp=$(ssh "{{ host }}" mktemp -d)
+    scp -q "$dir/bootstrap-host.sh" "$dir/bootstrap-root.sh" "{{ host }}:$tmp/"
+    # Run from files, not stdin: sudo needs the tty for its password prompt.
+    ssh -t "{{ host }}" "sudo bash $tmp/bootstrap-host.sh && sudo bash $tmp/bootstrap-root.sh \$(id -un); rm -r $tmp"
+
+# Run t3os-adopt (plan, apply, check or undo) for the agent screens on devbox (or <host>)
+devbox-screens action="apply" host="devbox":
+    ssh "{{ host }}" bash -l -s "{{ action }}" <systems/aarch64-darwin/devbox/screens.sh
+
 # Apply pushed <ref> of this flake inside devbox (or <host>); projects, logins and images stay
 devbox-update ref="main" host="devbox":
     #!/usr/bin/env bash

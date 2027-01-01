@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Per-host root setup for devbox, run by `just devbox-up-remote` via sudo
-# after bootstrap-host.sh has installed the system packages.
+# Per-host root setup for devbox, run by `just devbox-up-remote` and
+# `just devbox-host` via sudo after bootstrap-host.sh.
 # Usage: bootstrap-root.sh <user>
 set -euo pipefail
 
@@ -12,6 +12,13 @@ usermod -aG docker "$user"
 chsh -s /usr/bin/zsh "$user"
 # A user manager without a login, so home-manager timers (nix.gc) run.
 loginctl enable-linger "$user"
+
+# Agents on the box cannot answer a password prompt. Checked first: a bad file here breaks sudo.
+sudoers=$(mktemp)
+echo "$user ALL=(ALL) NOPASSWD:ALL" >"$sudoers"
+visudo -cqf "$sudoers"
+install -m 440 "$sudoers" /etc/sudoers.d/90-devbox
+rm -f "$sudoers"
 
 if [ ! -d /nix ]; then
   tmp=$(mktemp)

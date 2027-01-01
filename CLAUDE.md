@@ -54,9 +54,14 @@ Defined in `flake.nix`:
   the host), including Tailscale and a Rex server;
   `just devbox-update <ref> [host]` applies config changes in place
   (projects, logins and images stay). Both pull the flake from origin, so
-  push the ref first. Bootstrap scripts live in
-  `systems/aarch64-darwin/devbox/`; the profile sets `HM_FLAKE_PROFILE`
-  so `nixswitch` on the host applies it. The current host is on the
+  push the ref first. `just devbox-host [host]` re-applies only the
+  root-level setup (apt packages, kernel, ssh and sudo settings) from the
+  local checkout. `just devbox-screens [action] [host]` runs the pinned
+  third-party t3os-adopt for the agent screens (VNC, desktop MCP); its
+  files live outside Nix, under `/etc` and `/usr/local` on the host.
+  Bootstrap scripts live in `systems/aarch64-darwin/devbox/`; the profile
+  sets `HM_FLAKE_PROFILE` so `nixswitch` on the host applies it. The
+  current host is on the
   tailnet as `devbox`; rick's `ssh devbox` entry (`vm-host.nix`) reaches
   it through `tailscale nc`. Any other host's ssh `Host` entry is
   untracked, in `~/.ssh/config.local`

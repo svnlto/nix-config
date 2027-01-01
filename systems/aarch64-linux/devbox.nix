@@ -31,9 +31,13 @@ in
     sessionVariables.HM_FLAKE_PROFILE =
       if pkgs.stdenv.hostPlatform.isx86_64 then "devbox-x86" else "devbox";
 
-    file.".ssh/keys" = {
-      source = ../../common/ssh/keys;
-      recursive = true;
+    file = {
+      ".ssh/keys" = {
+        source = ../../common/ssh/keys;
+        recursive = true;
+      };
+      # `docker compose` finds plugins here; devPackages alone gives only the hyphenated command.
+      ".docker/cli-plugins/docker-compose".source = lib.getExe pkgs.docker-compose;
     };
   };
 
