@@ -5,6 +5,8 @@
 set -euo pipefail
 
 packages=(ca-certificates locales zsh git curl xz-utils glances)
+# A virtual display for signing in to a GUI-only client on a box with no screen.
+packages+=(xvfb x11vnc openbox)
 # Leave an existing Docker install (e.g. docker-ce) alone; docker.io conflicts with it.
 command -v docker >/dev/null || packages+=(docker.io)
 
