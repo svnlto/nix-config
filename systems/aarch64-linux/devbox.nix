@@ -17,7 +17,9 @@ in
   home = {
     # claude-code and pre-commit come from Homebrew on rick.
     packages = [
-      pkgs.claude-code
+      # The stock wrapper puts Nix's alsa-lib on LD_LIBRARY_PATH for voice input. Every
+      # program Claude starts inherits that, and the system Chrome crashes on it.
+      (pkgs.claude-code.override { alsa-lib = pkgs.emptyDirectory; })
       pkgs.pre-commit
     ];
 
