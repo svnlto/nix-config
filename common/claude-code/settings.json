@@ -34,7 +34,8 @@
       "Bash(tree:*)",
       "Bash(fd:*)",
       "Read(~/obsidian-vault/**)",
-      "WebSearch"
+      "WebSearch",
+      "mcp__desktop"
     ],
     "deny": [
       "Bash(rm -rf:*)",

@@ -21,6 +21,7 @@ case $action in
     mkdir -p "$(dirname "$notes")"
     cat >"$notes" <<'NOTES'
 - Tools on this box come from Nix (home-manager), and the shell is zsh. For a missing tool, prefer `nix shell --inputs-from ~/.config/nix nixpkgs#<tool>` over apt.
+- To show your screen to your user, run `rex open vnc://localhost:<port>` in a Rex terminal, with the port from `screen_info`. Rex forwards the port and opens a viewer on their computer. The main screen is port 5999.
 NOTES
     # Nix provides the tools, and the updates part would also restart Tailscale, the only way in.
     options=(--without tools --without updates --repos "$HOME/src" --notes "$notes")
