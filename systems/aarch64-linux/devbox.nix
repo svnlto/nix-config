@@ -60,6 +60,13 @@ in
     git = {
       signing.signByDefault = lib.mkForce true;
       settings.gpg.ssh.program = lib.mkForce "${pkgs.openssh}/bin/ssh-keygen";
+      # Work repos arrive under ~/offload; they take the work identity the Macs apply under ~/projects/work.
+      includes = [
+        {
+          condition = "gitdir:~/offload/";
+          path = "${config.home.homeDirectory}/.gitconfig-local";
+        }
+      ];
     };
 
     zsh.shellAliases.nix-clean = lib.mkForce "${sharedZsh.aliases.nix-clean} && docker system prune -f";
