@@ -100,7 +100,7 @@ let
     SOCKS = ("127.0.0.1", 1080)
     CONNECT_TIMEOUT = 30
     TAILNET = ipaddress.ip_network("100.64.0.0/10")
-    TAILNET_PORT = 443
+    TAILNET_PORTS = (22, 443)
 
     def load(path):
         routes = defaultdict(set)
@@ -248,10 +248,12 @@ let
         loop = asyncio.get_running_loop()
         servers = [await asyncio.start_server(relay(port, targets), ADDRESS, port) for port, targets in ROUTES.items()]
         await loop.create_datagram_endpoint(lambda: Dns(ADDRESS), local_addr=("127.0.0.1", DNS_PORT))
-        # Phone over Tailscale: split DNS points at rick's tailnet IP, answered with that IP, HTTPS relayed on it.
+        # Tailnet devices (phone, devbox): split DNS points at rick's tailnet IP, answered with that IP, HTTPS and SSH relayed on it.
         tailnet = tailnet_ip()
-        if tailnet and TAILNET_PORT in ROUTES:
-            servers.append(await asyncio.start_server(relay(TAILNET_PORT, ROUTES[TAILNET_PORT]), tailnet, TAILNET_PORT))
+        tailnet_ports = [port for port in TAILNET_PORTS if port in ROUTES] if tailnet else []
+        for port in tailnet_ports:
+            servers.append(await asyncio.start_server(relay(port, ROUTES[port]), tailnet, port))
+        if tailnet_ports:
             tailnet_dns = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             # InternetSharing (tart's NAT DNS proxy) holds *:53; SO_REUSEADDR lets this more specific bind coexist.
             tailnet_dns.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
