@@ -1,0 +1,11 @@
+--- a/look.go
++++ b/look.go
+@@ -261,7 +261,7 @@
+ 	if *snapshot != "" {
+ 		return snap(c, fb, *snapshot)
+ 	}
+-	density, bits := 2, 5
++	density, bits := 2, 8
+ 	if *fast || *slow {
+ 		density = 1
+ 	}

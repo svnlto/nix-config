@@ -37,6 +37,8 @@ builtins.listToAttrs (
       ../rex/glance-no-login.patch
       # Upstream starts the pane on the host of the session it is run from, which has no rex-glance.
       ../rex/glance-local-pane.patch
+      # Upstream draws 32 shades a channel to save data, which tints dark greys; --slow still does.
+      ../rex/glance-full-colour.patch
     ];
     postInstall = "install -Dm644 glance.lua $out/share/rex-glance/glance.lua";
     meta.mainProgram = "rex-glance";
