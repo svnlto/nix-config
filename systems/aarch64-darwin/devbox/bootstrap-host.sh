@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # System packages and host settings for a devbox on an existing Ubuntu host,
 # run as root by `just devbox-up-remote` and `just devbox-host` before
-# bootstrap-root.sh.
+# bootstrap-root.sh. Usage: bootstrap-host.sh [time-zone]
 set -euo pipefail
+
+[ -z "${1:-}" ] || timedatectl set-timezone "$1"
 
 packages=(ca-certificates locales zsh git curl xz-utils glances)
 # A virtual display for signing in to a GUI-only client on a box with no screen.

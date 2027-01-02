@@ -125,6 +125,7 @@ devbox-up-remote host ref="main":
     set -euo pipefail
     dir=systems/aarch64-darwin/devbox
     key="$HOME/.ssh/devbox_operator"
+    zone=$(readlink /etc/localtime | sed 's#.*/zoneinfo/##')
     user=$(id -un)
     flake_url=$(git remote get-url origin | sed -E 's#^git@github\.com:#https://github.com/#')
 
@@ -146,7 +147,7 @@ devbox-up-remote host ref="main":
     stage "$HOME/.ssh/known_hosts" known_hosts
 
     # Run from files, not stdin: sudo needs the tty for its password prompt.
-    ssh -t "{{ host }}" "sudo bash $tmp/bootstrap-host.sh && sudo bash $tmp/bootstrap-root.sh $user"
+    ssh -t "{{ host }}" "sudo bash $tmp/bootstrap-host.sh $zone && sudo bash $tmp/bootstrap-root.sh $user"
     ssh "{{ host }}" DEVBOX_IN="$tmp/in" bash -s <"$dir/bootstrap-user.sh"
     ssh "{{ host }}" bash -l -s "$flake_url" "{{ ref }}" <"$dir/apply-flake.sh"
     ssh "{{ host }}" rm -r "$tmp"
@@ -161,10 +162,12 @@ devbox-host host="devbox":
     #!/usr/bin/env bash
     set -euo pipefail
     dir=systems/aarch64-darwin/devbox
+    # The host takes this machine's time zone.
+    zone=$(readlink /etc/localtime | sed 's#.*/zoneinfo/##')
     tmp=$(ssh "{{ host }}" mktemp -d)
     scp -q "$dir/bootstrap-host.sh" "$dir/bootstrap-root.sh" "{{ host }}:$tmp/"
     # Run from files, not stdin: sudo needs the tty for its password prompt.
-    ssh -t "{{ host }}" "sudo bash $tmp/bootstrap-host.sh && sudo bash $tmp/bootstrap-root.sh \$(id -un); rm -r $tmp"
+    ssh -t "{{ host }}" "sudo bash $tmp/bootstrap-host.sh $zone && sudo bash $tmp/bootstrap-root.sh \$(id -un); rm -r $tmp"
 
 # Run t3os-adopt (plan, apply, check or undo) for the agent screens on devbox (or <host>)
 devbox-screens action="apply" host="devbox":
