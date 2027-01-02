@@ -1,0 +1,33 @@
+--- a/glance.lua
++++ b/glance.lua
+@@ -149,6 +149,22 @@
+   end
+ end
+
++-- The rex command inside the app; the server's own PATH doesn't have it.
++local rex_cli = (os.getenv("REX_APP") or "/Applications/Rex.app") .. "/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
++
++-- local_session is own_session for a session on another host. Rex calls made
++-- from there go to that host's server, which would start rex-glance on that
++-- host, so the session is made with the rex command, which runs here.
++local function local_session(block, label)
++  block.options.command[3] = WRAP_OWN_HEAD .. WRAP_OWN
++  local argv = { rex_cli, "new", label, "--shell=none", "--json", "--" }
++  for _, a in ipairs(block.options.command) do argv[#argv + 1] = a end
++  local r, err = rex.exec(argv)
++  if r == nil then error(err, 0) end
++  if not r.ok then error(r.stderr, 0) end
++  rex.client.queue("session.select", { session_id = rex.json.decode(r.stdout).session_id })
++end
++
+ local function glance(ctx)
+   local items = {}
+   for _, m in ipairs(config.machines) do
+@@ -189,6 +205,7 @@
+     table.sort(keys)
+     rex.log("info", "glance: ctx " .. table.concat(keys, " ") .. " -> window " .. tostring(caller_window(ctx)))
+   end
++  if ctx and ctx.server then return local_session(block, label) end
+   if ctx and ctx.session_id and not managed(ctx.session_id) then
+     local r, err = rex.session.new_layer{ session_id = ctx.session_id, window_id = caller_window(ctx),
+       bounds = { 0.05, 0.05, 0.9, 0.9 }, focus = true, layout = { block = block } }

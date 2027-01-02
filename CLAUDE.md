@@ -92,7 +92,7 @@ Rex is the terminal: `rex-app` cask in `homebrew/personal.nix`, config in
 
 "Glance at…" in Rex's palette on the Macs shows devbox's main agent screen
 in a pane. It is the third-party rex-glance, pinned as a flake input and
-built in the fresh-tools overlay with `common/rex/glance-no-login.patch`;
+built in the fresh-tools overlay with the `common/rex/glance-*.patch` files;
 the devbox profile's `glance-screen` user service serves the screen to it.
 
 ## Package Management

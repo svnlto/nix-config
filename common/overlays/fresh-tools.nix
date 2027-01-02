@@ -32,8 +32,13 @@ builtins.listToAttrs (
     version = inputs.rex-glance.shortRev;
     src = inputs.rex-glance;
     vendorHash = "sha256-5NFjKo59hfV0Y+2pQ+1URJHrIZu6DsuABrA93Q3v7gY=";
-    # Upstream asks for a password before it connects; the devbox screen is served without one.
-    patches = [ ../rex/glance-no-login.patch ];
+    patches = [
+      # Upstream asks for a password before it connects; the devbox screen is served without one.
+      ../rex/glance-no-login.patch
+      # Upstream starts the pane on the host of the session it is run from, which has no rex-glance.
+      ../rex/glance-local-pane.patch
+    ];
+    postInstall = "install -Dm644 glance.lua $out/share/rex-glance/glance.lua";
     meta.mainProgram = "rex-glance";
   };
 }

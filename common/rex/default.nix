@@ -12,7 +12,7 @@ in
   xdg.configFile = {
     "rex/init.lua".source = ./init.lua;
     # Other machines' screens are looked at from the Macs only.
-    "rex/glance.lua" = lib.mkIf isDarwin { source = "${pkgs.rex-glance.src}/glance.lua"; };
+    "rex/glance.lua" = lib.mkIf isDarwin { source = "${pkgs.rex-glance}/share/rex-glance/glance.lua"; };
   };
 
   # glance.lua runs the binary from this path unless told otherwise.
