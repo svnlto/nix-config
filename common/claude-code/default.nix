@@ -79,7 +79,11 @@ in
     ".claude/statusline-command.sh".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/common/claude-code/statusline-command.sh";
 
-    ".claude/skills".source = selectedSkills;
+    # Linked file by file so the folder itself stays writable: `rex skill setup` puts Rex's skill beside these.
+    ".claude/skills" = {
+      source = selectedSkills;
+      recursive = true;
+    };
 
     ".claude/agents".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/common/claude-code/agents";

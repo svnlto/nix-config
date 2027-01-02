@@ -22,7 +22,10 @@ Located in `common/claude-code/`, managed via `default.nix`:
   terminal is Rex: Rex shows that channel's OSC 777 notifications, and
   `auto` sends nothing in terminals it does not recognise
 - **Skills**: merged by `default.nix` (`selectedSkills`) from upstream
-  flake inputs plus local `skills/`, auto-invoked by description match
+  flake inputs plus local `skills/`, auto-invoked by description match.
+  They are linked file by file into a real `~/.claude/skills`, so tools
+  can add their own skill there: Rex's comes from `rex skill setup`, run
+  once per host, not from Nix
 - **Global CLAUDE.md**: user preferences (writable out-of-store symlink)
 
 Upstream skill sources are `flake = false` inputs (`cc-*` in
